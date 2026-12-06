@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the paper."
+title: "Stress-free hydrodynamic rigidity and automatic parity restoration: a $C^2$ PDE characterization of the three-dimensional Navier–Stokes equations"
+version: "1.0.0"
+repository-code: "https://github.com/tommac/stress-free-navier-stokes"
+license: CC-BY-4.0
+authors:
+  - family-names: "Maciejewski"
+    given-names: "Tom"
+    orcid: "https://orcid.org/0009-0004-5702-5302"
+doi: "10.5281/zenodo.24908943"
+keywords:
+  - "Navier–Stokes equations"
+  - "Galilean covariance"
+  - "scaling symmetry"
+  - "odd viscosity"
+  - "parity restoration"
+  - "non-Newtonian fluids"
+  - "PDE characterization"
+preferred-citation:
+  type: generic
+  title: "Stress-free hydrodynamic rigidity and automatic parity restoration: a $C^2$ PDE characterization of the three-dimensional Navier–Stokes equations"
+  authors:
+    - family-names: "Maciejewski"
+      given-names: "Tom"
+      orcid: "https://orcid.org/0009-0004-5702-5302"
+  year: 2026
+  notes: "Preprint"
+  doi: "10.5281/zenodo.24908943"

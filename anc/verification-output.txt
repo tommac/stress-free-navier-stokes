@@ -1,0 +1,6 @@
+$ python3 anc/verify.py
+[PASS] 1. Virtual-work pressure homotopy formula verified over Q.
+[PASS] 2. All 26 3D and 9 2D divergence-free 2-jet basis realizations verified over Q.
+[PASS] 3. SO(3) parity restoration in 3D and SO(2) Avron odd viscosity in 2D verified.
+[PASS] 4. Helicity witness b(0) = (0, 0, 16) and p-Laplacian scaling exponents verified.
+ALL CHECKS PASSED.
