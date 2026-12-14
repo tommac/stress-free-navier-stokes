@@ -1,14 +1,14 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite the paper."
 title: "Stress-free constitutive jet rigidity, automatic parity restoration in three dimensions, and planar odd-viscosity pressure absorption"
-version: "2.0.0"
+version: "3.0.0"
 repository-code: "https://github.com/tommac/stress-free-navier-stokes"
 license: CC-BY-4.0
 authors:
   - family-names: "Maciejewski"
     given-names: "Tom"
     orcid: "https://orcid.org/0009-0004-5702-5302"
-doi: "10.5281/zenodo.25179345"
+doi: "10.5281/zenodo.25204736"
 keywords:
   - "Navier–Stokes equations"
   - "Galilean covariance"
@@ -26,4 +26,4 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0004-5702-5302"
   year: 2026
   notes: "Preprint"
-  doi: "10.5281/zenodo.25179345"
+  doi: "10.5281/zenodo.25204736"

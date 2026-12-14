@@ -1,6 +1,6 @@
 $ python3 anc/verify.py
-[PASS] 1. Virtual-work pressure homotopy (all 34 degree<=4 basis potentials) and NS1 witness verified.
+[PASS] 1. Virtual-work pressure homotopy (34 basis potentials) and NS1 curl + C^3 work (1024*pi/3465) verified.
 [PASS] 2. All 26 3D and 9 2D divergence-free 2-jet basis realizations verified over Q.
-[PASS] 3. Unreduced 24/45-param so(3) & 4x4 so(2) matrix classifications + J Lap u = -grad omega verified.
-[PASS] 4. Exact ball helicity (+-524288*pi/15015), symbolic Q[p] scaling, and nonzero-strain shear jet verified.
+[PASS] 3. Unreduced 24/45-param so(3) & 8-param (plus 4x4) so(2) classifications + J Delta u = -grad omega verified.
+[PASS] 4. C^3 ball helicity (+-524288*pi/15015), symbolic Q[p] scaling, and even-theta shear divergence verified.
 ALL CHECKS PASSED.
