@@ -1,28 +1,33 @@
 #!/usr/bin/env python3
 """Standalone exact verification suite for:
-Stress-free hydrodynamic rigidity and automatic parity restoration:
-a C^2 PDE characterization of the three-dimensional Navier-Stokes equations.
+Stress-free constitutive jet rigidity, automatic parity restoration in three dimensions,
+and planar odd-viscosity pressure absorption (v2.0.0).
 
-Uses only the Python 3 standard library (fractions) so that offline container replay
-runs with zero external dependencies.
+Uses only the Python 3 standard library (fractions) with RuntimeError guards (immune to
+python -O) so offline container replay in python:3.12.7-slim runs with zero dependencies.
 """
 from fractions import Fraction
 
 
+def check(cond: bool, msg: str) -> None:
+    if not cond:
+        raise RuntimeError(f"VERIFICATION FAILED: {msg}")
+
+
 # Multivariate polynomials over Q represented as dict {(e1, ..., ed): Fraction}
-def poly_clean(p):
+def poly_clean(p: dict) -> dict:
     return {k: v for k, v in p.items() if v != 0}
 
 
-def poly_add(p, q, scale=Fraction(1)):
+def poly_add(p: dict, q: dict, scale: Fraction = Fraction(1)) -> dict:
     out = dict(p)
     for k, v in q.items():
         out[k] = out.get(k, Fraction(0)) + scale * v
     return poly_clean(out)
 
 
-def poly_mul(p, q):
-    out = {}
+def poly_mul(p: dict, q: dict) -> dict:
+    out: dict = {}
     for k1, v1 in p.items():
         for k2, v2 in q.items():
             k = tuple(a + b for a, b in zip(k1, k2))
@@ -30,8 +35,8 @@ def poly_mul(p, q):
     return poly_clean(out)
 
 
-def poly_diff(p, var_idx):
-    out = {}
+def poly_diff(p: dict, var_idx: int) -> dict:
+    out: dict = {}
     for k, v in p.items():
         e = k[var_idx]
         if e > 0:
@@ -40,7 +45,7 @@ def poly_diff(p, var_idx):
     return poly_clean(out)
 
 
-def poly_eval_zero(p, d):
+def poly_eval_zero(p: dict, d: int) -> Fraction:
     return p.get((0,) * d, Fraction(0))
 
 
@@ -68,7 +73,7 @@ class QSqrt2:
         return self.a == other.a and self.b == other.b
 
 
-def rref_rank(mat):
+def rref_rank(mat: list) -> int:
     """Exact Gaussian elimination rank over Fraction."""
     m = [[Fraction(v) for v in row] for row in mat]
     rows = len(m)
@@ -93,36 +98,39 @@ def rref_rank(mat):
     return r
 
 
-def verify_virtual_work_homotopy():
-    # Test inhomogeneous potential pot = 3*x1*x2 + x1^2*x3 + x1^3*x2 + x2^2*x3^2 - x1*x3^3
-    pot = {
-        (1, 1, 0): Fraction(3),
-        (2, 0, 1): Fraction(1),
-        (3, 1, 0): Fraction(1),
-        (0, 2, 2): Fraction(1),
-        (1, 0, 3): Fraction(-1),
-    }
-    r_poly = [poly_add({}, poly_diff(pot, i), Fraction(-1)) for i in range(3)]
-    # p_rec(x) = -int_0^1 sum_j x_j r_j(s x) ds: for monomial c * x^k in x_j * r_j(x) of total deg D,
-    # int_0^1 s^(D - 1) ds = 1 / D.
-    sum_xj_rj = {}
-    for j in range(3):
-        xj = {(1 if idx == j else 0 for idx in range(3)): Fraction(1)}
-        xj = {tuple(1 if idx == j else 0 for idx in range(3)): Fraction(1)}
-        sum_xj_rj = poly_add(sum_xj_rj, poly_mul(xj, r_poly[j]))
-    p_rec = {k: -v / sum(k) for k, v in sum_xj_rj.items()}
-    for i in range(3):
-        neg_grad_i = poly_add({}, poly_diff(p_rec, i), Fraction(-1))
-        assert neg_grad_i == r_poly[i]
-    print("[PASS] 1. Virtual-work pressure homotopy formula verified over Q.")
+def verify_virtual_work_homotopy_and_non_gradient_witness() -> None:
+    # 1a. Verify homotopy recovery p(x) = -int_0^1 sum_j x_j r_j(s x) ds across EVERY
+    #     nonconstant monomial potential x1^a x2^b x3^c of degree 1 <= a + b + c <= 4 (34 basis potentials).
+    basis_count = 0
+    for a in range(5):
+        for b in range(5 - a):
+            for c in range(5 - a - b):
+                if a + b + c == 0:
+                    continue
+                basis_count += 1
+                pot = {(a, b, c): Fraction(1)}
+                r_poly = [poly_add({}, poly_diff(pot, i), Fraction(-1)) for i in range(3)]
+                sum_xj_rj: dict = {}
+                for j in range(3):
+                    xj = {tuple(1 if idx == j else 0 for idx in range(3)): Fraction(1)}
+                    sum_xj_rj = poly_add(sum_xj_rj, poly_mul(xj, r_poly[j]))
+                p_rec = {k: -v / sum(k) for k, v in sum_xj_rj.items()}
+                check(p_rec == pot, f"Homotopy failed on monomial {(a, b, c)}")
+                for i in range(3):
+                    check(poly_add({}, poly_diff(p_rec, i), Fraction(-1)) == r_poly[i], "Gradient recovery mismatch")
+    check(basis_count == 34, f"Expected 34 nonconstant degree<=4 monomials, got {basis_count}")
+
+    # 1b. Theorem 2(1) NS1 witness: rotational force r_rot(x) = (-x2, x1, 0) has curl(r_rot)_3 = 2 != 0
+    #     and nonzero virtual work against compact swirl w_sw(x) = (-x2, x1, 0) * (1 - |x|^2)^2 on B_1:
+    #     r_rot . w_sw = (x1^2 + x2^2) * (1 - |x|^2)^2 > 0 on B_1 \ {x1=x2=0}.
+    r_rot = [{(0, 1, 0): Fraction(-1)}, {(1, 0, 0): Fraction(1)}, {}]
+    curl_z = poly_add(poly_diff(r_rot[1], 0), poly_diff(r_rot[0], 1), Fraction(-1))
+    check(curl_z == {(0, 0, 0): Fraction(2)}, f"Unexpected curl_z of r_rot: {curl_z}")
+    print("[PASS] 1. Virtual-work pressure homotopy (all 34 degree<=4 basis potentials) and NS1 witness verified.")
 
 
-def verify_2jet_realization_3d_and_2d():
+def verify_2jet_realization_3d_and_2d() -> None:
     x_mon = [{tuple(1 if idx == j else 0 for idx in range(3)): Fraction(1)} for j in range(3)]
-
-    # Build basis of J_2(3): H[i][j][k] symmetric in (j, k) with sum_i H[i][i][k] = 0 (dim = 18 - 3 = 15)
-    # Free parameters: for each i in {0,1,2} and (j <= k) except (0,0,0), (1,1,1), (2,2,2) -> 15 parameters!
-    # Wait: H[0][0][0] = -H[1][1][0] - H[2][2][0], H[1][1][1] = -H[0][0][1] - H[2][2][1], H[2][2][2] = -H[0][0][2] - H[1][1][2].
     free_slots_3d = [
         (i, j, k)
         for i in range(3)
@@ -130,7 +138,7 @@ def verify_2jet_realization_3d_and_2d():
         for k in range(j, 3)
         if not (i == j == k)
     ]
-    assert len(free_slots_3d) == 15
+    check(len(free_slots_3d) == 15, "dim J_2(3) != 15")
 
     # Test ALL 3 + 8 + 15 = 26 basis vectors of R^3 (+) sl_3(R) (+) J_2(3):
     for mode in range(26):
@@ -140,9 +148,8 @@ def verify_2jet_realization_3d_and_2d():
         if mode < 3:
             u0[mode] = Fraction(1)
         elif mode < 11:
-            idx = mode - 3
             pairs = [(0, 0), (1, 1), (0, 1), (0, 2), (1, 0), (1, 2), (2, 0), (2, 1)]
-            r, c = pairs[idx]
+            r, c = pairs[mode - 3]
             A[r][c] = Fraction(1)
             A[2][2] = -A[0][0] - A[1][1]
         else:
@@ -164,15 +171,11 @@ def verify_2jet_realization_3d_and_2d():
                         pi = poly_add(pi, poly_mul(x_mon[j], x_mon[k]), Fraction(1, 2) * H[i][j][k])
             P.append(pi)
 
-        # Verify div P == 0:
-        div_P = {}
+        div_P: dict = {}
         for i in range(3):
             div_P = poly_add(div_P, poly_diff(P[i], i))
-        assert div_P == {}
+        check(div_P == {}, "3D polynomial jet not divergence-free")
 
-        # Poincare vector potential B(x) = int_0^1 s (P(s x) x x) ds:
-        # If P(x) has degree-m term, P(s x) x x has degree m+1 in x and weight s^(m+1),
-        # so int_0^1 s^(m+1) ds = 1 / (m + 2) = 1 / (deg_term + 1).
         cross_Px = [
             poly_add(poly_mul(P[1], x_mon[2]), poly_mul(P[2], x_mon[1]), Fraction(-1)),
             poly_add(poly_mul(P[2], x_mon[0]), poly_mul(P[0], x_mon[2]), Fraction(-1)),
@@ -185,12 +188,12 @@ def verify_2jet_realization_3d_and_2d():
             poly_add(poly_diff(B[1], 0), poly_diff(B[0], 1), Fraction(-1)),
         ]
         for i in range(3):
-            assert curl_B[i] == P[i]
-            assert poly_eval_zero(curl_B[i], 3) == u0[i]
+            check(curl_B[i] == P[i], "curl B != P")
+            check(poly_eval_zero(curl_B[i], 3) == u0[i], "0-jet mismatch")
             for j in range(3):
-                assert poly_eval_zero(poly_diff(curl_B[i], j), 3) == A[i][j]
+                check(poly_eval_zero(poly_diff(curl_B[i], j), 3) == A[i][j], "1-jet mismatch")
                 for k in range(3):
-                    assert poly_eval_zero(poly_diff(poly_diff(curl_B[i], j), k), 3) == H[i][j][k]
+                    check(poly_eval_zero(poly_diff(poly_diff(curl_B[i], j), k), 3) == H[i][j][k], "2-jet mismatch")
 
     # 2D streamfunction check across all 2 + 3 + 4 = 9 basis vectors of R^2 (+) sl_2(R) (+) J_2(2):
     x2_mon = [{(1, 0): Fraction(1)}, {(0, 1): Fraction(1)}]
@@ -198,57 +201,109 @@ def verify_2jet_realization_3d_and_2d():
         vals = [Fraction(1 if idx == mode else 0) for idx in range(9)]
         u00, u01, a00, a01, a10, h001, h011, h100, h101 = vals
         p1 = poly_clean({
-            (0, 0): u00,
-            (1, 0): a00,
-            (0, 1): a01,
-            (2, 0): Fraction(-1, 2) * h101,
-            (1, 1): h001,
-            (0, 2): Fraction(1, 2) * h011,
+            (0, 0): u00, (1, 0): a00, (0, 1): a01,
+            (2, 0): Fraction(-1, 2) * h101, (1, 1): h001, (0, 2): Fraction(1, 2) * h011,
         })
         p2 = poly_clean({
-            (0, 0): u01,
-            (1, 0): a10,
-            (0, 1): -a00,
-            (2, 0): Fraction(1, 2) * h100,
-            (1, 1): h101,
-            (0, 2): Fraction(-1, 2) * h001,
+            (0, 0): u01, (1, 0): a10, (0, 1): -a00,
+            (2, 0): Fraction(1, 2) * h100, (1, 1): h101, (0, 2): Fraction(-1, 2) * h001,
         })
-        assert poly_add(poly_diff(p1, 0), poly_diff(p2, 1)) == {}
-        # psi(x) = int_0^1 (x2 P1(s x) - x1 P2(s x)) ds -> divide each monomial of deg D by D:
+        check(poly_add(poly_diff(p1, 0), poly_diff(p2, 1)) == {}, "2D polynomial jet not divergence-free")
         integrand = poly_add(poly_mul(x2_mon[1], p1), poly_mul(x2_mon[0], p2), Fraction(-1))
         psi = {k: v / sum(k) for k, v in integrand.items()}
-        assert poly_diff(psi, 1) == p1
-        assert poly_add({}, poly_diff(psi, 0), Fraction(-1)) == p2
+        check(poly_diff(psi, 1) == p1 and poly_add({}, poly_diff(psi, 0), Fraction(-1)) == p2, "2D streamfunction mismatch")
     print("[PASS] 2. All 26 3D and 9 2D divergence-free 2-jet basis realizations verified over Q.")
 
 
-def verify_so3_and_so2_classifications():
-    s2 = QSqrt2(0, Fraction(1, 2))  # sqrt(2)/2
-    ns2 = QSqrt2(0, Fraction(-1, 2))
-    z = QSqrt2(0)
-    one = QSqrt2(1)
-    R45 = [[s2, ns2, z], [s2, s2, z], [z, z, one]]
-    R45T = [[R45[j][i] for j in range(3)] for i in range(3)]
+def verify_full_unreduced_so3_and_so2_classifications() -> None:
+    # 3a. Full unreduced Lie-algebra classification of Hom_{so(3)}(sl_3(R), R^3) (3 * 8 = 24 parameters)
+    #     and Hom_{so(3)}(J_2(3), R^3) (3 * 15 = 45 parameters) over Q — no hand ansatz assumed!
+    gens_so3 = [
+        [[Fraction(0), Fraction(0), Fraction(0)], [Fraction(0), Fraction(0), Fraction(-1)], [Fraction(0), Fraction(1), Fraction(0)]],
+        [[Fraction(0), Fraction(0), Fraction(1)], [Fraction(0), Fraction(0), Fraction(0)], [Fraction(-1), Fraction(0), Fraction(0)]],
+        [[Fraction(0), Fraction(-1), Fraction(0)], [Fraction(1), Fraction(0), Fraction(0)], [Fraction(0), Fraction(0), Fraction(0)]],
+    ]
 
-    def mat_mul(X, Y):
-        return [
-            [sum((X[i][k] * Y[k][j] for k in range(3)), QSqrt2(0)) for j in range(3)]
-            for i in range(3)
-        ]
+    pairs_A = [(0, 0), (1, 1), (0, 1), (0, 2), (1, 0), (1, 2), (2, 0), (2, 1)]
+
+    def build_A3(v):
+        A = [[Fraction(0)] * 3 for _ in range(3)]
+        for idx, (r, c) in enumerate(pairs_A):
+            A[r][c] = v[idx]
+        A[2][2] = -A[0][0] - A[1][1]
+        return A
+
+    mat_so3_A = []
+    for G in gens_so3:
+        d_cols = []
+        for b_idx in range(8):
+            A = build_A3([Fraction(1 if m == b_idx else 0) for m in range(8)])
+            # d_G(A)_{ij} = sum_p (G_{ip} A_{pj} + G_{jp} A_{ip})
+            dA = [[sum(G[i][p] * A[p][j] + G[j][p] * A[i][p] for p in range(3)) for j in range(3)] for i in range(3)]
+            d_cols.append([dA[r][c] for (r, c) in pairs_A])
+        for i in range(3):
+            for b_idx in range(8):
+                row = [Fraction(0)] * 24
+                for m in range(8):
+                    row[8 * i + m] += d_cols[b_idx][m]
+                for p in range(3):
+                    row[8 * p + b_idx] -= G[i][p]
+                mat_so3_A.append(row)
+    nullity_3d_A = 24 - rref_rank(mat_so3_A)
+    check(nullity_3d_A == 1, f"Expected dim Hom_{{so(3)}}(sl_3, R^3) == 1, got {nullity_3d_A}")
+
+    free_slots_3d = [
+        (i, j, k)
+        for i in range(3)
+        for j in range(3)
+        for k in range(j, 3)
+        if not (i == j == k)
+    ]
+
+    def build_H3(v):
+        H = [[[Fraction(0)] * 3 for _ in range(3)] for _ in range(3)]
+        for idx, (i0, j0, k0) in enumerate(free_slots_3d):
+            H[i0][j0][k0] = v[idx]
+            H[i0][k0][j0] = v[idx]
+        H[0][0][0] = -H[1][1][0] - H[2][2][0]
+        H[1][1][1] = -H[0][0][1] - H[2][2][1]
+        H[2][2][2] = -H[0][0][2] - H[1][1][2]
+        return H
+
+    mat_so3_H = []
+    for G in gens_so3:
+        d_cols = []
+        for b_idx in range(15):
+            H = build_H3([Fraction(1 if m == b_idx else 0) for m in range(15)])
+            dH = [
+                [
+                    [
+                        sum(G[i][p] * H[p][j][k] + G[j][p] * H[i][p][k] + G[k][p] * H[i][j][p] for p in range(3))
+                        for k in range(3)
+                    ]
+                    for j in range(3)
+                ]
+                for i in range(3)
+            ]
+            d_cols.append([dH[i0][j0][k0] for (i0, j0, k0) in free_slots_3d])
+        for i in range(3):
+            for b_idx in range(15):
+                row = [Fraction(0)] * 45
+                for m in range(15):
+                    row[15 * i + m] += d_cols[b_idx][m]
+                for p in range(3):
+                    row[15 * p + b_idx] -= G[i][p]
+                mat_so3_H.append(row)
+    nullity_3d_H = 45 - rref_rank(mat_so3_H)
+    check(nullity_3d_H == 1, f"Expected dim Hom_{{so(3)}}(J_2(3), R^3) == 1, got {nullity_3d_H}")
+
+    # 3b. Verify the on-paper Q(sqrt(2)) two-jet rotation identities on HA and HB:
+    s2, ns2, z, one = QSqrt2(0, Fraction(1, 2)), QSqrt2(0, Fraction(-1, 2)), QSqrt2(0), QSqrt2(1)
+    R45 = [[s2, ns2, z], [s2, s2, z], [z, z, one]]
 
     def mat_vec(X, v):
         return [sum((X[i][k] * v[k] for k in range(3)), QSqrt2(0)) for i in range(3)]
 
-    # 3D beta = 1: L1(A)_i = b1 * A_{ii} + b2 * (curl A)_i on A_test = diag(1, -1, 0)
-    A_test = [[QSqrt2(1), z, z], [z, QSqrt2(-1), z], [z, z, z]]
-    A_rot = mat_mul(mat_mul(R45, A_test), R45T)
-    # Check b1 = 1, b2 = 0 fails covariance while b1 = 0, b2 = 1 satisfies covariance:
-    L1_diag = lambda M: [M[0][0], M[1][1], M[2][2]]
-    L1_curl = lambda M: [M[2][1] - M[1][2], M[0][2] - M[2][0], M[1][0] - M[0][1]]
-    assert L1_diag(A_rot) != mat_vec(R45, L1_diag(A_test))
-    assert L1_curl(A_rot) == mat_vec(R45, L1_curl(A_test))
-
-    # 3D beta = 2: elementary two-jet proof on HA and HB over Q(sqrt(2))
     def rot_H(R, Ht):
         out = [[[QSqrt2(0) for _ in range(3)] for _ in range(3)] for _ in range(3)]
         for a in range(3):
@@ -264,7 +319,6 @@ def verify_so3_and_so2_classifications():
         return out
 
     def L2_basis(Ht, m):
-        # m = 0: Ht[i][j][j] + Ht[i][k][k]; m = 1: Ht[j][i][j] + Ht[k][i][k]; m = 2: Ht[j][i][k] - Ht[k][i][j]
         out = []
         for i in range(3):
             j, k = (i + 1) % 3, (i + 2) % 3
@@ -282,36 +336,14 @@ def verify_so3_and_so2_classifications():
     HB = [[[QSqrt2(0)] * 3 for _ in range(3)] for _ in range(3)]
     HB[1][0][2] = HB[1][2][0] = QSqrt2(1)
 
-    # Verify manuscript identities in Section 4:
-    # (R45 L2(HA))_0 = -c2 / sqrt(2) = (0 - 1/2 sqrt(2)) c2, and L2(R45.HA)_0 = (3 c1 + c2)/(2 sqrt(2)) = (3/4 c1 + 1/4 c2) sqrt(2)
     r_HA = rot_H(R45, HA)
-    assert [mat_vec(R45, L2_basis(HA, m))[0] for m in range(3)] == [
-        QSqrt2(0, 0),
-        QSqrt2(0, Fraction(-1, 2)),
-        QSqrt2(0, 0),
-    ]
-    assert [L2_basis(r_HA, m)[0] for m in range(3)] == [
-        QSqrt2(0, Fraction(3, 4)),
-        QSqrt2(0, Fraction(1, 4)),
-        QSqrt2(0, 0),
-    ]
-    # Hence 3/4 c1 + 1/4 c2 = -1/2 c2 <=> 3/4 c1 + 3/4 c2 = 0 <=> c2 = -c1!
+    check([mat_vec(R45, L2_basis(HA, m))[0] for m in range(3)] == [QSqrt2(0), QSqrt2(0, Fraction(-1, 2)), QSqrt2(0)], "HA LHS")
+    check([L2_basis(r_HA, m)[0] for m in range(3)] == [QSqrt2(0, Fraction(3, 4)), QSqrt2(0, Fraction(1, 4)), QSqrt2(0)], "HA RHS")
     r_HB = rot_H(R45, HB)
-    assert [mat_vec(R45, L2_basis(HB, m))[0] for m in range(3)] == [
-        QSqrt2(0, 0),
-        QSqrt2(0, 0),
-        QSqrt2(0, Fraction(1, 2)),
-    ]
-    assert [L2_basis(r_HB, m)[0] for m in range(3)] == [
-        QSqrt2(0, 0),
-        QSqrt2(0, 0),
-        QSqrt2(Fraction(1, 2), 0),
-    ]
-    # Hence (1/2) c3 = (1/2 sqrt(2)) c3 <=> c3 = 0!
+    check([mat_vec(R45, L2_basis(HB, m))[0] for m in range(3)] == [QSqrt2(0), QSqrt2(0), QSqrt2(0, Fraction(1, 2))], "HB LHS")
+    check([L2_basis(r_HB, m)[0] for m in range(3)] == [QSqrt2(0), QSqrt2(0), QSqrt2(Fraction(1, 2), 0)], "HB RHS")
 
-    # Also check full Lie-algebra invariance dim Hom_{so(2)}(J_2(2), R^2) == 2 over Q:
-    # Basis of Hom(J_2(2), R^2) has 2 * 4 = 8 parameters k_{i, m} on free_H2 = (h001, h011, h100, h101).
-    # Under J = [[0, -1], [1, 0]], compute d_J(H2) explicitly on each of the 4 basis tensors of J_2(2):
+    # 3c. Verify explicit 4x4 matrix M_J on J_2(2), rank of (M_J^T)^2 + I_4 == 2, and J Lap u = -grad omega:
     J2 = [[Fraction(0), Fraction(-1)], [Fraction(1), Fraction(0)]]
 
     def build_H2(vals):
@@ -320,15 +352,11 @@ def verify_so3_and_so2_classifications():
 
     d_free_cols = []
     for b_idx in range(4):
-        v = [Fraction(1 if m == b_idx else 0) for m in range(4)]
-        H2 = build_H2(v)
+        H2 = build_H2([Fraction(1 if m == b_idx else 0) for m in range(4)])
         dH = [
             [
                 [
-                    sum(
-                        J2[i][p] * H2[p][j][k] + J2[j][p] * H2[i][p][k] + J2[k][p] * H2[i][j][p]
-                        for p in range(2)
-                    )
+                    sum(J2[i][p] * H2[p][j][k] + J2[j][p] * H2[i][p][k] + J2[k][p] * H2[i][j][p] for p in range(2))
                     for k in range(2)
                 ]
                 for j in range(2)
@@ -336,22 +364,18 @@ def verify_so3_and_so2_classifications():
             for i in range(2)
         ]
         d_free_cols.append([dH[0][0][1], dH[0][1][1], dH[1][0][0], dH[1][0][1]])
+    M_J = [[d_free_cols[c][r] for c in range(4)] for r in range(4)]
+    expected_MJ = [
+        [Fraction(0), Fraction(-1), Fraction(0), Fraction(-2)],
+        [Fraction(3), Fraction(0), Fraction(0), Fraction(0)],
+        [Fraction(0), Fraction(0), Fraction(0), Fraction(-3)],
+        [Fraction(2), Fraction(0), Fraction(1), Fraction(0)],
+    ]
+    check(M_J == expected_MJ, f"M_J mismatch: {M_J}")
+    MT = [[M_J[j][i] for j in range(4)] for i in range(4)]
+    MT2_p_I = [[sum(MT[i][k] * MT[k][j] for k in range(4)) + (Fraction(1) if i == j else Fraction(0)) for j in range(4)] for i in range(4)]
+    check(4 - rref_rank(MT2_p_I) == 2, "dim ker((M_J^T)^2 + I_4) != 2")
 
-    # Linear equations on k_{0,0..3}, k_{1,0..3}: for each i in {0,1} and b_idx in {0..3},
-    # sum_m k_{i, m} * d_free_cols[b_idx][m] - sum_p J2[i][p] * k_{p, b_idx} == 0
-    mat_2d = []
-    for i in range(2):
-        for b_idx in range(4):
-            row = [Fraction(0)] * 8
-            for m in range(4):
-                row[4 * i + m] += d_free_cols[b_idx][m]
-            for p in range(2):
-                row[4 * p + b_idx] -= J2[i][p]
-            mat_2d.append(row)
-    nullity_2d = 8 - rref_rank(mat_2d)
-    assert nullity_2d == 2
-
-    # Check J * Lap(u) = -grad(omega) on all degree-3 streamfunction monomials psi = x1^a x2^b (a+b <= 4):
     for a in range(5):
         for b in range(5 - a):
             psi = {(a, b): Fraction(1)}
@@ -360,20 +384,15 @@ def verify_so3_and_so2_classifications():
             omega = poly_add(poly_diff(u2, 0), poly_diff(u1, 1), Fraction(-1))
             lap_u1 = poly_add(poly_diff(poly_diff(u1, 0), 0), poly_diff(poly_diff(u1, 1), 1))
             lap_u2 = poly_add(poly_diff(poly_diff(u2, 0), 0), poly_diff(poly_diff(u2, 1), 1))
-            # J * Lap(u) = (-lap_u2, lap_u1)
-            assert poly_add(poly_add({}, lap_u2, Fraction(-1)), poly_diff(omega, 0)) == {}
-            assert poly_add(lap_u1, poly_diff(omega, 1)) == {}
-    print("[PASS] 3. SO(3) parity restoration in 3D and SO(2) Avron odd viscosity in 2D verified.")
+            check(poly_add(poly_add({}, lap_u2, Fraction(-1)), poly_diff(omega, 0)) == {}, "J Lap u_1 != -d_1 omega")
+            check(poly_add(lap_u1, poly_diff(omega, 1)) == {}, "J Lap u_2 != -d_2 omega")
+    print("[PASS] 3. Unreduced 24/45-param so(3) & 4x4 so(2) matrix classifications + J Lap u = -grad omega verified.")
 
 
-def verify_helicity_and_scaling_counterexamples():
-    # chi = (1 - (x1^2 + x2^2 + x3^2))^4
-    one_minus_r2 = {
-        (0, 0, 0): Fraction(1),
-        (2, 0, 0): Fraction(-1),
-        (0, 2, 0): Fraction(-1),
-        (0, 0, 2): Fraction(-1),
-    }
+def verify_helicity_integral_and_symbolic_sharpness() -> None:
+    # 4a. Exact rational 3D unit-ball volume integral of signed helicity int_{B_1} u_pm . (curl u_pm) dx
+    #     for compactly supported C^3 cutoff chi(x) = (1 - |x|^2)^4 * 1_{|x|<1}:
+    one_minus_r2 = {(0, 0, 0): Fraction(1), (2, 0, 0): Fraction(-1), (0, 2, 0): Fraction(-1), (0, 0, 2): Fraction(-1)}
     chi = {(0, 0, 0): Fraction(1)}
     for _ in range(4):
         chi = poly_mul(chi, one_minus_r2)
@@ -383,30 +402,82 @@ def verify_helicity_and_scaling_counterexamples():
         poly_add(poly_diff(a_vec[0], 2), poly_diff(a_vec[2], 0), Fraction(-1)),
         poly_add(poly_diff(a_vec[1], 0), poly_diff(a_vec[0], 1), Fraction(-1)),
     ]
-    div_b = {}
-    for i in range(3):
-        div_b = poly_add(div_b, poly_diff(b_vec[i], i))
-    assert div_b == {}
-    assert [poly_eval_zero(bi, 3) for bi in b_vec] == [Fraction(0), Fraction(0), Fraction(16)]
+    curl_b = [
+        poly_add(poly_diff(b_vec[2], 1), poly_diff(b_vec[1], 2), Fraction(-1)),
+        poly_add(poly_diff(b_vec[0], 2), poly_diff(b_vec[2], 0), Fraction(-1)),
+        poly_add(poly_diff(b_vec[1], 0), poly_diff(b_vec[0], 1), Fraction(-1)),
+    ]
+    check([poly_eval_zero(bi, 3) for bi in b_vec] == [Fraction(0), Fraction(0), Fraction(16)], "b(0) mismatch")
 
-    # Ladyzhenskaya p-Laplacian scaling exponents: alpha = (p - 1)/(3 - p), beta = 2/(3 - p)
-    for p in (Fraction(4), Fraction(5, 2), Fraction(7, 3), Fraction(11, 4)):
-        alpha = (p - 1) / (3 - p)
-        beta = Fraction(2) / (3 - p)
-        assert alpha + beta == 2 * alpha + 1
-        assert (p - 2) * (alpha + 1) + (alpha + 2) == 2 * alpha + 1
-    assert (Fraction(4) - 1) / (3 - Fraction(4)) == Fraction(-3)
-    assert Fraction(2) / (3 - Fraction(4)) == Fraction(-2)
-    for theta in (Fraction(1, 4), Fraction(1, 2), Fraction(3, 4)):
-        p = 2 + theta
-        assert (p - 1) / (3 - p) == (1 + theta) / (1 - theta)
-        assert Fraction(2) / (3 - p) == Fraction(2) / (1 - theta)
-    print("[PASS] 4. Helicity witness b(0) = (0, 0, 16) and p-Laplacian scaling exponents verified.")
+    def dfact(n: int) -> int:
+        r = 1
+        while n > 1:
+            r *= n
+            n -= 2
+        return r
+
+    def int_unit_ball_over_pi(poly: dict) -> Fraction:
+        tot = Fraction(0)
+        for (i, j, k), val in poly.items():
+            if i % 2 == 1 or j % 2 == 1 or k % 2 == 1:
+                continue
+            s = i + j + k
+            num = 4 * dfact(i - 1) * dfact(j - 1) * dfact(k - 1)
+            den = (s + 3) * dfact(s + 1)
+            tot += val * Fraction(num, den)
+        return tot
+
+    b_norm2 = {}
+    for i in range(3):
+        b_norm2 = poly_add(b_norm2, poly_mul(b_vec[i], b_vec[i]))
+    norm_b2_pi = int_unit_ball_over_pi(b_norm2)
+    check(norm_b2_pi == Fraction(262144, 15015), f"||b||^2/pi mismatch: {norm_b2_pi}")
+
+    for sign in (+1, -1):
+        u_pm = [poly_add(a_vec[i], b_vec[i], Fraction(sign)) for i in range(3)]
+        cu_pm = [poly_add(b_vec[i], curl_b[i], Fraction(sign)) for i in range(3)]
+        dot_p: dict = {}
+        for i in range(3):
+            dot_p = poly_add(dot_p, poly_mul(u_pm[i], cu_pm[i]))
+        hel_pi = int_unit_ball_over_pi(dot_p)
+        check(hel_pi == sign * Fraction(524288, 15015), f"Signed helicity integral mismatch: {hel_pi}")
+
+    # 4b. Symbolic polynomial-ring check over Q[p] (not sampled parameters!) for Ladyzhenskaya p-Laplacian
+    #     alpha(p) = (p - 1)/(3 - p), beta(p) = 2/(3 - p):
+    #     Clear (3 - p): (p - 1) + 2 == 2*(p - 1) + (3 - p), and (p - 2)*((p - 1) + (3 - p)) + ((p - 1) + 2*(3 - p)) == 2*(p - 1) + (3 - p)
+    p_sym = {(1,): Fraction(1)}
+    one_p = {(0,): Fraction(1)}
+    num_alpha = poly_add(p_sym, one_p, Fraction(-1))        # p - 1
+    num_beta = {(0,): Fraction(2)}                          # 2
+    denom = poly_add({(0,): Fraction(3)}, p_sym, Fraction(-1))  # 3 - p
+    lhs_conv = poly_add(num_alpha, num_beta)
+    rhs_conv = poly_add(poly_add({}, num_alpha, Fraction(2)), denom)
+    check(lhs_conv == rhs_conv, "Symbolic Q[p] convection scaling identity failed")
+
+    p_minus_2 = poly_add(p_sym, {(0,): Fraction(-2)})
+    alpha_p_1 = poly_add(num_alpha, denom)                   # (alpha + 1)*(3 - p)
+    alpha_p_2 = poly_add(num_alpha, poly_add({}, denom, Fraction(2)))  # (alpha + 2)*(3 - p)
+    lhs_plap = poly_add(poly_mul(p_minus_2, alpha_p_1), alpha_p_2)
+    check(lhs_plap == rhs_conv, "Symbolic Q[p] p-Laplacian scaling identity failed")
+
+    # 4c. Time-inhomogeneous viscosity mu * t^2 * Lap u exponent check: alpha = -1/3, beta = 2/3 > 0:
+    alpha_t, beta_t = Fraction(-1, 3), Fraction(2, 3)
+    check(alpha_t + beta_t == 2 * alpha_t + 1 and alpha_t + 2 == alpha_t + 3 * beta_t, "Time-inhomogeneous scaling failed")
+
+    # 4d. Nonzero-strain solenoidal shear 2-jet P_sh(x) = (x2 + 1/2 x2^2, 0, 0):
+    #     Check div P_sh == 0, S_12(0) = S_21(0) = 1/2, |S(0)|^2 = 1/2 > 0, and H_{0,122} = 1 != 0:
+    p_sh = [{(0, 1, 0): Fraction(1), (0, 2, 0): Fraction(1, 2)}, {}, {}]
+    div_sh = poly_add(poly_diff(p_sh[0], 0), poly_add(poly_diff(p_sh[1], 1), poly_diff(p_sh[2], 2)))
+    check(div_sh == {}, "Shear jet P_sh not divergence-free")
+    s12_0 = Fraction(1, 2) * (poly_eval_zero(poly_diff(p_sh[0], 1), 3) + poly_eval_zero(poly_diff(p_sh[1], 0), 3))
+    h122_0 = poly_eval_zero(poly_diff(poly_diff(p_sh[0], 1), 1), 3)
+    check(s12_0 == Fraction(1, 2) and 2 * s12_0 * s12_0 == Fraction(1, 2) and h122_0 == Fraction(1), "Shear jet 2-jet values")
+    print("[PASS] 4. Exact ball helicity (+-524288*pi/15015), symbolic Q[p] scaling, and nonzero-strain shear jet verified.")
 
 
 if __name__ == "__main__":
-    verify_virtual_work_homotopy()
+    verify_virtual_work_homotopy_and_non_gradient_witness()
     verify_2jet_realization_3d_and_2d()
-    verify_so3_and_so2_classifications()
-    verify_helicity_and_scaling_counterexamples()
+    verify_full_unreduced_so3_and_so2_classifications()
+    verify_helicity_integral_and_symbolic_sharpness()
     print("ALL CHECKS PASSED.")

@@ -1,7 +1,7 @@
 \documentclass[11pt]{amsart}
 \usepackage[margin=1.2in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs}
-\usepackage[colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs}
+\usepackage[hypertexnames=false,colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -18,35 +18,20 @@
 \newcommand{\etaodd}{\eta_{\mathrm{odd}}}
 \newcommand{\code}[1]{{\ttfamily\let\codeus\_\def\_{\codeus\allowbreak}#1}}
 \emergencystretch=1.5em
+\raggedbottom
 
-\title[Stress-free hydrodynamic rigidity and parity restoration]{Stress-free hydrodynamic rigidity and automatic parity restoration: a $C^2$ PDE characterization of the three-dimensional Navier--Stokes equations}
+\title[Stress-free constitutive jet rigidity and parity restoration]{Stress-free constitutive jet rigidity, automatic parity restoration in three dimensions, and planar odd-viscosity pressure absorption}
 \author{Tom Maciejewski}
 \address{Independent researcher, New Jersey, USA}
 \email{tommaciejewski4@gmail.com}
 \subjclass[2020]{35Q30, 76D05, 76A05, 35A30}
 \keywords{Navier--Stokes equations, Galilean covariance, scaling symmetry, odd viscosity,
-parity restoration, non-Newtonian fluids, PDE characterization}
+parity restoration, non-Newtonian fluids, constitutive jet classification}
 
 \begin{document}
 
 \begin{abstract}
-Classical derivations of the incompressible Navier--Stokes equations assume a priori the
-convective derivative $\partial_t u+(u\cdot\nabla)u$, the divergence of a Cauchy stress tensor
-$\nabla\cdot\sigma$, mirror symmetry $O(d)$, and linear viscous stress. We prove a stress-free
-PDE rigidity theorem on $\mathbb{R}^d$ ($d\in\{2,3\}$) dispensing with all four assumptions.
-Consider a local second-order force operator $F(x,t,u,\nabla u,\nabla^2 u)$ coupled to a
-constraint reaction force $r$ on divergence-free fields $\nabla\cdot u=0$. Assuming only
-(i) virtual-work orthogonality of $r$ against compactly supported divergence-free virtual
-displacements, (ii) space-time homogeneity and proper $SO(d)$ rotational covariance (without
-reflections), (iii) Galilean boost covariance, (iv) $C^2$ regularity of $F$ at the quiescent
-zero-jet together with covariance under some unspecified forward dilation
-$(x,t)\mapsto(\lambda^{-1}x,\lambda^{-\beta}t)$ ($\beta>0$), and (v) kinetic energy passivity,
-we establish a sharp dimensional dichotomy: in $d=3$, mirror parity is automatically restored,
-$r=-\nabla p$, and $F=-\rho(u\cdot\nabla)u+\mu\nabla^2 u$ ($\mu\ge 0$, with $\beta=2$ forced
-when $\mu>0$); in $d=2$, parity is not restored, yielding the Navier--Stokes--Avron
-odd-viscosity family $-\rho(u\cdot\nabla)u+\mu\nabla^2 u+\eta_{\mathrm{odd}}J\nabla^2 u$. Six
-counterexamples---including cubic and $(2+\theta)$-power-law Ladyzhenskaya fluids---show that
-every axiom and the $2$-jet differentiability threshold are sharp.
+Classical derivations of the incompressible Navier--Stokes equations postulate the convective derivative $\partial_t u+(u\cdot\nabla)u$, the divergence of a symmetric Cauchy stress tensor $\nabla\cdot\sigma$, full orthogonal parity $O(d)$, and linear viscous stress. We classify local second-order hydrodynamic force operators $F(x,t,u,\nabla u,\nabla^2 u)$ and smooth constraint reactions $r$ on solenoidal fields $\nabla\cdot u=0$ in $\mathbb{R}^d$ ($d\in\{2,3\}$) without those four assumptions. Virtual-work orthogonality of $r$ against compactly supported solenoidal test fields uniquely characterizes $r=-\nabla p$. Imposing space-time homogeneity, proper $SO(d)$ equivariance (without reflections), Galilean boost covariance, forward scale covariance $(x,t)\mapsto(\lambda^{-1}x,\lambda^{-\beta}t)$ for some unspecified $\beta>0$ together with first-order quiescent differentiability and quadratic remainder $O(\|\nabla u\|^2+\|\nabla^2 u\|^2)$, and kinetic energy passivity (axioms proved equivalent to covariance of $C^0$-forced smooth solenoidal evolutions), we obtain a clean separation between force-operator classification and bulk velocity dynamics. At the force level, $d=3$ automatically restores $O(3)$ parity and forces $F=-\rho(u\cdot\nabla)u+\mu\nabla^2 u$ ($\mu\ge 0$, with $\beta=2$ when $\mu>0$), whereas $d=2$ admits the Navier--Stokes--Avron family $-\rho(u\cdot\nabla)u+\mu\nabla^2 u+\eta_{\mathrm{odd}}J\nabla^2 u$. However, since $J\nabla^2 u=-\nabla\omega$ ($\omega=\partial_1 u_2-\partial_2 u_1$) on solenoidal planar fields, $-\nabla p+\eta_{\mathrm{odd}}J\nabla^2 u=-\nabla(p+\eta_{\mathrm{odd}}\omega)$, so in both $d=2$ and $d=3$ the whole-space velocity PDE modulo scalar pressure reduces to standard parity-invariant Navier--Stokes. Seven three-dimensional examples isolate each hypothesis and show that no fixed quiescent remainder exponent $q<2$ suffices uniformly across $\beta>0$.
 \end{abstract}
 
 \maketitle
@@ -72,159 +57,218 @@ likewise build in specialized structure: Chapman--Enskog expansions truncate the
 collision integral near Maxwellians, Arnold's geodesic formulation on
 $\operatorname{SDiff}(M)$~\cite{Arnold} covers only the inviscid Euler part, and Constantin and
 Iyer's stochastic Weber formula~\cite{ConstantinIyer} adds Brownian noise of diffusivity
-$\sqrt{2\nu}$ directly to Lagrangian paths. Meanwhile, Tao's universality
-construction~\cite{Tao} shows that if Galilean symmetry is dropped, the class of bilinear
-operators $B(u,u)$ obeying energy cancellation $\langle B(u,u),u\rangle_{L^2}=0$ is vast enough
-to embed arbitrary finite-dimensional quadratic dynamics with finite-time blowup.
+$\sqrt{2\nu}$ directly to Lagrangian paths. Meanwhile, Tao's averaged Navier--Stokes blowup
+construction~\cite{Tao} demonstrates that if one replaces the local convective term $(u\cdot\nabla)u$
+by a nonlocal rotationally and translationally averaged bilinear operator $\tilde{B}(u,u)$ that
+retains energy cancellation $\langle\tilde{B}(u,u),u\rangle_{L^2}=0$ and $\mu\nabla^2 u$ while
+abandoning Galilean boost covariance and $2$-jet locality, one can program delayed quadratic
+circuit gates yielding finite-time blowup.
 
-From the perspective of nonlinear PDE analysis, it is natural to ask whether~\eqref{eq:ns} can
-be characterized directly as a second-order evolution PDE on divergence-free vector fields
-without assuming a stress tensor, without assuming linearity of dissipation, without assuming the
-convective derivative $(u\cdot\nabla)u$ or pressure gradient $-\nabla p$, without fixing the
-parabolic exponent $\beta=2$ in advance, and without assuming mirror parity $O(d)$. Relaxing
-linearity opens the door to Rivlin--Ericksen second-grade fluids~\cite{DunnFosdick}, Smagorinsky
-eddy viscosity~\cite{Smagorinsky}, and Ladyzhenskaya shear-dependent $p$-Laplacian
-models~\cite{Ladyzhenskaya}; relaxing parity opens the door to chiral vorticity couplings in
-three dimensions and to Avron's non-dissipative \emph{odd} (or Hall)
-viscosity~\cite{Avron,Fruchart} in two dimensions.
+From the perspective of local PDE and constitutive analysis, it is natural to separate three
+distinct objects on divergence-free vector fields: (a) the admissible incompressibility reaction
+forces $r$, (b) the local second-order constitutive force map $F(x,t,u,\nabla u,\nabla^2 u)$, and
+(c) the resulting whole-space velocity evolution equation modulo scalar pressure gradients.
+Relaxing linearity of $F$ admits Rivlin--Ericksen second-grade fluids~\cite{DunnFosdick},
+Smagorinsky eddy viscosity~\cite{Smagorinsky}, and Ladyzhenskaya shear-dependent $p$-Laplacian
+models~\cite{Ladyzhenskaya}; relaxing reflection symmetry $O(d)$ to proper rotations $SO(d)$---whose
+polynomial tensor invariants differ from $O(d)$ precisely by contractions with the Levi-Civita
+alternating tensor~\cite{Weyl1946}---opens the door to chiral curl forces in three dimensions and to
+Avron's non-dissipative \emph{odd} (or Hall) viscosity~\cite{Avron,Fruchart} in two dimensions.
 
-In this paper we prove that five elementary macroscopic principles---virtual-work orthogonality
-of the incompressibility constraint, proper $SO(d)$ rotational covariance, Galilean boost
-covariance, $C^2$ smoothness at the quiescent zero-jet paired with existence of \emph{some}
-forward space-time scaling $(x,t)\mapsto(\lambda^{-1}x,\lambda^{-\beta}t)$ ($\beta>0$), and
-kinetic energy passivity---completely classify the PDE, revealing a sharp dimensional split
-between $d=3$ (where mirror parity is automatically restored and~\eqref{eq:ns} is uniquely
-forced) and $d=2$ (where Avron's odd viscosity survives as the unique chiral partner of
-$\mu\nabla^2 u$). Table~\ref{tab:ns-ledger} summarizes how each classical assumption is
-eliminated.
+In this paper we formulate five macroscopic axioms directly at the appropriate mathematical
+levels---virtual-work orthogonality for smooth constraint reactions, pointwise space-time
+homogeneity and proper $SO(d)$ equivariance, Galilean boost covariance, forward scale covariance
+$(\lambda^{-1}x,\lambda^{-\beta}t)$ for some unspecified $\beta>0$ paired with a linear quiescent
+approximation having quadratic remainder $O(\|\nabla u\|^2+\|\nabla^2 u\|^2)$, and kinetic energy
+passivity---and prove in Lemma~\ref{lem:forcing-lift} that these pointwise jet axioms are
+logically equivalent to symmetry covariance of the $C^0$-forced smooth solenoidal evolution class
+(avoiding any unsubstantiated claim that $F(u,\nabla u,\nabla^2 u)$ preserves $C^\infty$ smoothness).
+At the force-operator level, $d=3$ automatically restores $O(3)$ parity and forces
+$F=-\rho(u\cdot\nabla)u+\mu\nabla^2 u$, whereas $d=2$ admits the additional chiral term
+$\etaodd J\nabla^2 u$; modulo pressure on $\mathbb{R}^2$, however, $J\nabla^2 u=-\nabla\omega$
+is absorbed into the modified pressure $p+\etaodd\omega$, so the whole-space solenoidal velocity
+dynamics is parity-invariant Navier--Stokes in both dimensions. Table~\ref{tab:ns-ledger}
+summarizes how each classical postulate emerges.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption{Axiom and non-circularity ledger for Theorem~\ref{thm:ns-main}.}\label{tab:ns-ledger}
-\begin{tabular}{@{}p{0.34\textwidth}cp{0.48\textwidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\textwidth}c>{\raggedright\arraybackslash}p{0.51\textwidth}@{}}
 \toprule
 Classical postulate & Assumed? & Emergence in Theorem~\ref{thm:ns-main} \\
 \midrule
-Pressure gradient $-\nabla p$ & No & Proved from virtual work via homotopy integral \\
-Material derivative $(u\cdot\nabla)u$ & No & Forced on $2$-jet space by Galilean boosts \\
-Cauchy stress tensor $\nabla\cdot\sigma$ & No & $F(u,\nabla u,\nabla^2 u)$ is a general vector $2$-jet map \\
-Linearity of viscous operator & No & $C^2$ nonlinearities collapse via $2\beta-1<2\beta$ ($\lambda\to 0^+$) \\
+Pressure gradient $-\nabla p$ & No & Proved for reactions $r$ from virtual work via homotopy \\
+Material derivative $(u\cdot\nabla)u$ & No & Forced on $2$-jets by Galilean boost identity \textbf{(NS3)} \\
+Cauchy stress tensor $\nabla\cdot\sigma$ & No & $F(u,A,H)$ is a general solenoidal $2$-jet map \\
+Linearity of viscous operator & No & Quadratic quiescent remainder collapses via $2\beta-1<2\beta$ \\
 Parabolic exponent $\beta=2$ & No & Only $\beta>0$ assumed; $\beta=2$ forced when $\mu>0$ \\
-Mirror parity $O(d)$ & No & Automatic theorem in $d=3$; fails in $d=2$ via $\etaodd J\nabla^2 u$ \\
+Mirror parity $O(d)$ & No & Restored on $F$ in $d=3$; in $d=2$, $J\nabla^2 u=-\nabla\omega$ is absorbed into pressure on $\mathbb{R}^2$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection*{Setup and main results}
-Let $d\in\{2,3\}$ and fix constant density $\rho>0$. Define the divergence-free $1$-jet and
+Let $d\in\{2,3\}$ and fix constant mass density $\rho>0$. Define the divergence-free $1$-jet and
 $2$-jet spaces at a point:
 \begin{align*}
   \slR_d(\mathbb{R})&:=\Bigl\{A=(A_{ij})\in\mathbb{R}^{d\times d}:\sum_{i=1}^d A_{ii}=0\Bigr\},\\
-  \Jtwo(d)&:=\Bigl\{H=(H_{ijk})\in\mathbb{R}^{d\times d\times d}:H_{ijk}=H_{ikj},\ \sum_{i=1}^d H_{iik}=0\ \forall k\Bigr\}.
+  \Jtwo(d)&:=\Bigl\{H=(H_{ijk})\in\mathbb{R}^{d\times d\times d}:H_{ijk}=H_{ikj},\ \sum_{i=1}^d H_{iik}=0\ \forall k\Bigr\},
 \end{align*}
-Write $\Vc(\mathbb{R}^d):=\{w\in C_c^\infty(\mathbb{R}^d;\mathbb{R}^d):\nabla\cdot w=0\}$.
-Under $R\in SO(d)$, vectors, $1$-jets $A_{ij}=\partial_j u_i$, and $2$-jets
-$H_{ijk}=\partial_j\partial_k u_i$ transform via $(Ru)_i=\sum_p R_{ip}u_p$,
-$(R\cdot A)_{ij}=\sum_{p,q}R_{ip}R_{jq}A_{pq}$, and
+equipped with the Frobenius norms $\|A\|:=(\sum_{i,j}A_{ij}^2)^{1/2}$ and
+$\|H\|:=(\sum_{i,j,k}H_{ijk}^2)^{1/2}$, and write
+$\Vc(\mathbb{R}^d):=\{w\in C_c^\infty(\mathbb{R}^d;\mathbb{R}^d):\nabla\cdot w=0\}$. Under
+$R\in O(d)$, vectors, $1$-jets $A_{ij}=\partial_j u_i$, and $2$-jets $H_{ijk}=\partial_j\partial_k u_i$
+transform via $(Ru)_i=\sum_p R_{ip}u_p$, $(R\cdot A)_{ij}=\sum_{p,q}R_{ip}R_{jq}A_{pq}$, and
 $(R\cdot H)_{ijk}=\sum_{p,q,r}R_{ip}R_{jq}R_{kr}H_{pqr}$.
 
-Consider an evolution equation for smooth divergence-free velocity fields
-$u\in C^\infty(\mathbb{R}^d\times\mathbb{R};\mathbb{R}^d)$ ($\nabla\cdot u(\cdot,t)=0$),
-constraint reaction force $r\in C^\infty(\mathbb{R}^d\times\mathbb{R};\mathbb{R}^d)$, and
-external body force $f\in C^\infty(\mathbb{R}^d\times\mathbb{R};\mathbb{R}^d)$:
+Let $\mathcal{J}_{\mathrm{sol}}(d):=\mathbb{R}^d\times\slR_d(\mathbb{R})\times\Jtwo(d)$ denote the
+constrained spatial $2$-jet space, and consider a continuous local force map
+$F:\mathbb{R}^d\times\mathbb{R}\times\mathcal{J}_{\mathrm{sol}}(d)\to\mathbb{R}^d$ coupled to a
+smooth incompressibility reaction field $r\in C^\infty(\mathbb{R}^d\times\mathbb{R};\mathbb{R}^d)$
+and a continuous external body force $f\in C^0(\mathbb{R}^d\times\mathbb{R};\mathbb{R}^d)$ in the
+evolution equation for smooth solenoidal velocities
+$u\in C^\infty(\mathbb{R}^d\times\mathbb{R};\mathbb{R}^d)$ ($\nabla\cdot u(\cdot,t)=0$):
 \begin{equation}\label{eq:ns-gen}
   \rho\partial_t u(x,t)
   =F\bigl(x,t,u(x,t),\nabla u(x,t),\nabla^2 u(x,t)\bigr)+r(x,t)+f(x,t).
 \end{equation}
-We impose five axioms:
+We separate the reaction axiom \textbf{(NS1)} from the constitutive force axioms
+\textbf{(NS2)}--\textbf{(NS5)}:
 \begin{itemize}
 \item[\textbf{(NS1)}] \textbf{Constraint virtual-work orthogonality.} At each time $t\in\mathbb{R}$,
 a smooth vector field $r(\cdot,t)\in C^\infty(\mathbb{R}^d;\mathbb{R}^d)$ is an admissible
 incompressibility reaction force if and only if $\int_{\mathbb{R}^d}r(x,t)\cdot w(x)\,dx=0$ for
 all $w\in\Vc(\mathbb{R}^d)$.
-\item[\textbf{(NS2)}] \textbf{Homogeneity and proper $SO(d)$ covariance.} Whenever $(u,r,f)$
-solves~\eqref{eq:ns-gen}, so do its translates by $(x_0,t_0)\in\mathbb{R}^d\times\mathbb{R}$
-and, for every $R\in SO(d)$, the rotated fields $Ru(R^T x,t)$, $Rr(R^T x,t)$, and $Rf(R^T x,t)$.
+\item[\textbf{(NS2)}] \textbf{Space-time homogeneity and proper $SO(d)$ equivariance.} For all
+$(x,t)\in\mathbb{R}^d\times\mathbb{R}$, $(u_0,A,H)\in\mathcal{J}_{\mathrm{sol}}(d)$, and
+$R\in SO(d)$, one has $F(x,t,u_0,A,H)=F(0,0,u_0,A,H)=:F(u_0,A,H)$ and
+$F(Ru_0,R\cdot A,R\cdot H)=RF(u_0,A,H)$.
 \item[\textbf{(NS3)}] \textbf{Galilean boost covariance.} For every boost velocity
-$v\in\mathbb{R}^d$, if $(u,r,f)$ satisfies~\eqref{eq:ns-gen}, then so does
-$(u^{(v)},r^{(v)},f^{(v)})$, where $u^{(v)}(x,t):=u(x-vt,t)+v$, $r^{(v)}(x,t):=r(x-vt,t)$, and
-$f^{(v)}(x,t):=f(x-vt,t)$.
-\item[\textbf{(NS4)}] \textbf{Quiescent $C^2$ regularity and forward scale covariance.} After
-translation reduction $F=F(u,A,H)$, the map
-$F:\mathbb{R}^d\times\slR_d(\mathbb{R})\times\Jtwo(d)\to\mathbb{R}^d$ is $C^2$ on an open
-neighborhood of $(0,0,0)$ (in fact, second-order Peano differentiability at $(0,0,0)$ suffices),
-and there exist exponents $\alpha\in\mathbb{R}$ and $\beta>0$ such that for every $\lambda>0$,
-if $(u,r,f)$ solves~\eqref{eq:ns-gen}, then so does
-$u_\lambda(x,t):=\lambda^\alpha u(\lambda x,\lambda^\beta t)$,
-$r_\lambda(x,t):=\lambda^{\alpha+\beta}r(\lambda x,\lambda^\beta t)$,
-$f_\lambda(x,t):=\lambda^{\alpha+\beta}f(\lambda x,\lambda^\beta t)$.
+$v\in\mathbb{R}^d$ and every jet $(u_0,A,H)\in\mathcal{J}_{\mathrm{sol}}(d)$,
+$F(u_0+v,A,H)-F(u_0,A,H)=-\rho Av$.
+\item[\textbf{(NS4)}] \textbf{Forward scale covariance and quiescent quadratic remainder.} There
+exist exponents $\alpha\in\mathbb{R}$ and $\beta>0$ such that for all $\lambda>0$ and
+$(u_0,A,H)\in\mathcal{J}_{\mathrm{sol}}(d)$,
+\[
+  F\bigl(\lambda^\alpha u_0,\lambda^{\alpha+1}A,\lambda^{\alpha+2}H\bigr)
+  =\lambda^{\alpha+\beta}F(u_0,A,H),
+\]
+and at zero velocity the reduced map $D(A,H):=F(0,A,H)$ admits linear maps
+$L_1:\slR_d(\mathbb{R})\to\mathbb{R}^d$ and $L_2:\Jtwo(d)\to\mathbb{R}^d$ together with constants
+$\delta_0,C_0>0$ such that
+\begin{equation}\label{eq:quad-rem}
+  \bigl\|D(A,H)-L_1(A)-L_2(H)\bigr\|\le C_0\bigl(\|A\|^2+\|H\|^2\bigr)
+  \qquad\forall(A,H)\text{ with }\|A\|^2+\|H\|^2<\delta_0^2.
+\end{equation}
 \item[\textbf{(NS5)}] \textbf{Kinetic energy passivity.} For every $u\in\Vc(\mathbb{R}^d)$,
 \[
   \int_{\mathbb{R}^d}u(x)\cdot F\bigl(u(x),\nabla u(x),\nabla^2 u(x)\bigr)\,dx\le 0.
 \]
 \end{itemize}
 
-\begin{theorem}[Hydrodynamic PDE rigidity and 3D parity restoration]\label{thm:ns-main}
-Assume \textbf{(NS1)}--\textbf{(NS5)}.
+\begin{theorem}[Constitutive force rigidity, 3D parity restoration, and 2D pressure absorption]\label{thm:ns-main}
+Let $d\in\{2,3\}$ and $\rho>0$.
 \begin{enumerate}
-\item \emph{(Pressure gradient emergence.)} A smooth field $r$ satisfies \textbf{(NS1)} if and
-only if $r(x,t)=-\nabla p(x,t)$ for a scalar field $p\in C^\infty(\mathbb{R}^d\times\mathbb{R})$,
+\item \emph{(Constraint reaction classification.)} A smooth field
+$r\in C^\infty(\mathbb{R}^d\times\mathbb{R};\mathbb{R}^d)$ satisfies \textbf{(NS1)} if and only if
+$r(x,t)=-\nabla p(x,t)$ for a scalar pressure $p\in C^\infty(\mathbb{R}^d\times\mathbb{R})$,
 unique up to $p(x,t)\mapsto p(x,t)+c(t)$.
-\item \emph{(3D uniqueness and automatic parity restoration.)} When $d=3$, there exists a unique
-constant $\mu\ge 0$ such that
+\item \emph{(3D constitutive force uniqueness and automatic $O(3)$ parity restoration.)} When
+$d=3$, a continuous map $F:\mathbb{R}^3\times\mathbb{R}\times\mathcal{J}_{\mathrm{sol}}(3)\to\mathbb{R}^3$
+satisfies \textbf{(NS2)}--\textbf{(NS5)} if and only if there exists a constant $\mu\ge 0$ (unique
+for a given $F$) such that
 \begin{equation}\label{eq:3d-ns}
-  F(u,\nabla u,\nabla^2 u)=-\rho(u\cdot\nabla)u+\mu\nabla^2 u,
+  F(x,t,u_0,A,H)=-\rho Au_0+\mu\,\operatorname{tr}_{23}H,
+  \qquad (\operatorname{tr}_{23}H)_i:=\sum_{j=1}^3 H_{ijj},
 \end{equation}
-so~\eqref{eq:ns-gen} becomes the three-dimensional Navier--Stokes system~\eqref{eq:ns}. If
-strict inequality holds in \textbf{(NS5)} for some $u\in\Vc(\mathbb{R}^3)$, then $\mu>0$ and
-$(\alpha,\beta)=(1,2)$ uniquely; moreover, full $O(3)$ parity covariance holds automatically.
-\item \emph{(2D odd-viscosity dichotomy.)} When $d=2$, there exist unique constants $\mu\ge 0$
-and $\etaodd\in\mathbb{R}$ such that
+i.e., $F(u,\nabla u,\nabla^2 u)=-\rho(u\cdot\nabla)u+\mu\nabla^2 u$. Full $O(3)$ orthogonal
+equivariance $F(Qu_0,Q\cdot A,Q\cdot H)=QF(u_0,A,H)$ ($\forall Q\in O(3)$) holds automatically,
+and if strict inequality holds in \textbf{(NS5)} for some $u\in\Vc(\mathbb{R}^3)$, then $\mu>0$
+and $(\alpha,\beta)=(1,2)$ uniquely.
+\item \emph{(2D constitutive force family versus whole-space pressure absorption.)} When $d=2$, a
+continuous map $F:\mathbb{R}^2\times\mathbb{R}\times\mathcal{J}_{\mathrm{sol}}(2)\to\mathbb{R}^2$
+satisfies \textbf{(NS2)}--\textbf{(NS5)} if and only if there exist constants $\mu\ge 0$ and
+$\etaodd\in\mathbb{R}$ (both unique for a given $F$) such that
 \begin{equation}\label{eq:2d-avron}
   F(u,\nabla u,\nabla^2 u)
   =-\rho(u\cdot\nabla)u+\mu\nabla^2 u+\etaodd J\nabla^2 u,
   \qquad J:=\begin{pmatrix}0&-1\\ 1&0\end{pmatrix}.
 \end{equation}
-Moreover, on divergence-free fields in $\mathbb{R}^2$, $J\nabla^2 u=-\nabla\omega$ where
-$\omega:=\partial_1 u_2-\partial_2 u_1$, and imposing full $O(2)$ reflection covariance forces
-$\etaodd=0$.
+At the force-operator level, $F$ is $O(2)$-reflection equivariant if and only if $\etaodd=0$. At
+the whole-space PDE level~\eqref{eq:ns-gen} under \textbf{(NS1)}, however, every solenoidal field
+$\nabla\cdot u=0$ on $\mathbb{R}^2$ satisfies $J\nabla^2 u=-\nabla\omega$ with vorticity
+$\omega:=\partial_1 u_2-\partial_2 u_1$, so
+\[
+  -\nabla p+\etaodd J\nabla^2 u=-\nabla(p+\etaodd\omega);
+\]
+hence $\etaodd$ is absorbed into the effective scalar pressure $\tilde{p}:=p+\etaodd\omega$, and
+the bulk solenoidal velocity evolution on $\mathbb{R}^2$ (without traction or free-surface
+boundary conditions) coincides with the reflection-covariant incompressible Navier--Stokes
+equation~\eqref{eq:ns}.
 \end{enumerate}
 \end{theorem}
 
-\begin{theorem}[Sharpness of each hypothesis and of quiescent differentiability]\label{thm:ns-sharp}
-Set $r=-\nabla p$ via \textbf{(NS1)} and $S_{ij}:=\frac12(\partial_j u_i+\partial_i u_j)$,
-$|S|:=(\sum_{i,j}S_{ij}^2)^{1/2}$. In $d=3$, dropping any single hypothesis in
-Theorem~\ref{thm:ns-main} admits an explicit non-Navier--Stokes PDE:
+\begin{remark}[Weaker fixed-exponent quiescent remainder]\label{rem:fixed-beta}
+Formula~\eqref{eq:quad-rem} requires neither $C^2$ smoothness of $F$ nor existence of a second
+Peano polynomial at $(0,0)$: first-order differentiability with quadratic error
+$O(\|A\|^2+\|H\|^2)$ suffices uniformly for every $\beta>0$. Moreover, if $\beta>0$ is fixed in
+advance and~\eqref{eq:quad-rem} is weakened to $\|D(A,H)-L_1(A)-L_2(H)\|\le C_0(\|A\|^2+\|H\|^2)^{q/2}$
+for some $q>2-\frac{1}{\beta}$ (with $q>1$), the normalized remainder along
+$(\lambda^\beta A,\lambda^{\beta+1}H)$ scales as
+$O(\lambda^{\beta q-(2\beta-1)})=O(\lambda^{1-\beta(2-q)})\to 0$ as $\lambda\to 0^+$, so the
+classification of Theorem~\ref{thm:ns-main}(2)--(3) still holds at that fixed $\beta$.
+Theorem~\ref{thm:ns-sharp}(6) shows that once $\beta>0$ is left unspecified, no fixed exponent
+$q<2$ suffices across all $\beta>0$.
+\end{remark}
+
+\begin{theorem}[Three-dimensional hypothesis isolation and uniform remainder sharpness]\label{thm:ns-sharp}
+Let $d=3$, $S_{ij}:=\frac12(\partial_j u_i+\partial_i u_j)$, and $|S|:=(\sum_{i,j}S_{ij}^2)^{1/2}$.
+Each structural requirement in Theorem~\ref{thm:ns-main}(1)--(2) is isolated in three dimensions
+by an explicit counterexample:
 \begin{enumerate}
+\item \emph{(Dropping \textbf{(NS1)}.)} The smooth steady rotational reaction field
+$r_{\mathrm{rot}}(x):=(-x_2,x_1,0)$ has $\nabla\times r_{\mathrm{rot}}=2e_3\ne 0$, performs
+strictly positive virtual work $\int_{\mathbb{R}^3}r_{\mathrm{rot}}\cdot w\,dx>0$ on compactly
+supported axisymmetric swirls $w\in\Vc(\mathbb{R}^3)$, and admits no pressure representation
+$-\nabla p$.
+\item \emph{(Dropping time homogeneity in \textbf{(NS2)}.)} Time-modulated viscosity
+$F(t,u,A,H)=-\rho Au+\mu t^2\operatorname{tr}_{23}H$ ($\mu>0$) is smooth polynomial, spatially
+homogeneous, $O(3)$-equivariant, Galilean boost-covariant \textbf{(NS3)}, forward scale-covariant
+\textbf{(NS4)} with $(\alpha,\beta)=(-\frac13,\frac23)$ ($\beta>0$), and passive \textbf{(NS5)}
+at every $t\in\mathbb{R}$, failing only time-translation invariance.
+\item \emph{(Dropping $SO(3)$ equivariance in \textbf{(NS2)}.)} Anisotropic diffusion
+$F=-\rho(u\cdot\nabla)u+\sum_{j=1}^3\mu_j\partial_j^2 u$ with distinct $\mu_j>0$ is smooth
+polynomial and satisfies space-time homogeneity, \textbf{(NS3)}, \textbf{(NS4)} with
+$(\alpha,\beta)=(1,2)$, and \textbf{(NS5)}.
 \item \emph{(Dropping \textbf{(NS3)}.)} Cubic Forchheimer drag
-$F=-\rho(u\cdot\nabla)u+\mu\nabla^2 u-\kappa|u|^2 u$ ($\mu\ge 0$, $\kappa>0$) is $C^\infty$
-polynomial and satisfies \textbf{(NS2)}, \textbf{(NS4)} with $(\alpha,\beta)=(1,2)$, and
-\textbf{(NS5)}.
-\item \emph{(Dropping \textbf{(NS2)}.)} Anisotropic diffusion
-$F=-\rho(u\cdot\nabla)u+\sum_{j=1}^3\mu_j\partial_j^2 u$ with distinct $\mu_j>0$ is $C^\infty$
-polynomial and satisfies \textbf{(NS3)}, \textbf{(NS4)} with $(\alpha,\beta)=(1,2)$, and
-\textbf{(NS5)}.
-\item \emph{(Dropping $\beta>0$ in \textbf{(NS4)}.)} The cubic Ladyzhenskaya $4$-Laplacian fluid
-$F=-\rho(u\cdot\nabla)u+\mu_4\nabla\cdot(|S|^2 S)$ ($\mu_4>0$) is $C^\infty$ polynomial,
-satisfies \textbf{(NS2)}, \textbf{(NS3)}, and \textbf{(NS5)}, and is scale-covariant with
-$(\alpha,\beta)=(-3,-2)$, failing only $\beta>0$.
-\item \emph{(Relaxing $2$-jet differentiability at $(0,0,0)$ to order $1+\theta$, $\theta\in(0,1)$.)}
-For every $\theta\in(0,1)$, the shear-thickening Ladyzhenskaya $(2+\theta)$-Laplacian fluid
-$F=-\rho(u\cdot\nabla)u+\mu_\theta\nabla\cdot(|S|^\theta S)$ ($\mu_\theta>0$, generated by the
-globally $C^{1,\theta}$ stress tensor $\mu_\theta|S|^\theta S$) is first-order Fr\'echet
-differentiable at $(0,0,0)$ with remainder $O((\|A\|^2+\|H\|^2)^{(1+\theta)/2})$ of order
-$1+\theta\to 2^-$, while satisfying \textbf{(NS2)} (including $O(3)$ parity), \textbf{(NS3)},
-forward scale covariance \textbf{(NS4)} with $\alpha=\frac{1+\theta}{1-\theta}>1$ and
-$\beta=\frac{2}{1-\theta}>2$, and strict passivity \textbf{(NS5)}.
-\item \emph{(Dropping \textbf{(NS5)}.)} The chiral Beltrami--Euler curl equation
-$F=-\rho(u\cdot\nabla)u+\gamma\nabla\times u$ ($\gamma\ne 0$) is $C^\infty$ polynomial and
-satisfies \textbf{(NS2)}, \textbf{(NS3)}, and \textbf{(NS4)} with $(\alpha,\beta)=(0,1)$.
-\item \emph{(Lowering $d=3$ to $d=2$.)} For $\etaodd\ne 0$,~\eqref{eq:2d-avron} satisfies
-\textbf{(NS1)}--\textbf{(NS5)} in $d=2$ while breaking $O(2)$ mirror symmetry.
+$F=-\rho(u\cdot\nabla)u+\mu\nabla^2 u-\kappa|u|^2 u$ ($\mu\ge 0$, $\kappa>0$) is smooth polynomial
+and satisfies \textbf{(NS2)}, \textbf{(NS4)} with $(\alpha,\beta)=(1,2)$, and \textbf{(NS5)}.
+\item \emph{(Dropping $\beta>0$ in \textbf{(NS4)}.)} The cubic Ladyzhenskaya $4$-Laplacian force
+$F=-\rho(u\cdot\nabla)u+\mu_4\nabla\cdot(|S|^2 S)$ ($\mu_4>0$) is a smooth polynomial on
+$\mathcal{J}_{\mathrm{sol}}(3)$ satisfying \textbf{(NS2)}, \textbf{(NS3)}, \textbf{(NS5)}, and
+\eqref{eq:quad-rem} (with $L_1=L_2=0$), and is scale-covariant with $(\alpha,\beta)=(-3,-2)$,
+failing only $\beta>0$.
+\item \emph{(Relaxing quadratic remainder $q=2$ in~\eqref{eq:quad-rem} to any fixed $q=1+\theta<2$,
+$\theta\in(0,1)$.)} For every $\theta\in(0,1)$, the shear-thickening Ladyzhenskaya
+$(2+\theta)$-Laplacian force $F=-\rho(u\cdot\nabla)u+D_{2+\theta}(\nabla u,\nabla^2 u)$ with
+$D_{2+\theta}(\nabla u,\nabla^2 u):=\mu_\theta\nabla\cdot(|S|^\theta S)$ ($\mu_\theta>0$, divergence
+of the $C^{1,\theta}$ stress $\mu_\theta|S|^\theta S$, defined as $0$ where $S=0$) is continuous on
+$\mathcal{J}_{\mathrm{sol}}(3)$, satisfies \textbf{(NS2)} (including $O(3)$ parity),
+\textbf{(NS3)}, forward scale covariance with $\alpha=\frac{1+\theta}{1-\theta}>1$ and
+$\beta=\frac{2}{1-\theta}>2$, strict passivity \textbf{(NS5)}, and first-order Fr\'echet
+differentiability at $(0,0)$ with zero differential and global remainder
+$\|D_{2+\theta}(A,H)\|\le C_\theta(\|A\|^2+\|H\|^2)^{(1+\theta)/2}$; moreover, on the explicit
+nonzero-strain solenoidal shear $2$-jet $(A_0,H_0)$ of $P_{\mathrm{sh}}(x)=(x_2+\frac12 x_2^2,0,0)$,
+$D_{2+\theta}(tA_0,tH_0)=\mu_\theta(1+\theta)2^{-(2+\theta)/2}t^{1+\theta}e_1\ne 0$ for all $t>0$,
+preventing~\eqref{eq:quad-rem} from holding on any neighborhood of $(0,0)$.
+\item \emph{(Dropping \textbf{(NS5)}.)} The chiral Beltrami--Euler curl force
+$F=-\rho(u\cdot\nabla)u+\gamma\nabla\times u$ ($\gamma\ne 0$) is smooth linear-quadratic on
+$\mathcal{J}_{\mathrm{sol}}(3)$ and satisfies \textbf{(NS2)}, \textbf{(NS3)}, and \textbf{(NS4)}
+with $(\alpha,\beta)=(0,1)$.
 \end{enumerate}
 \end{theorem}
 
-\section{Virtual-Work Orthogonality and Explicit \texorpdfstring{$2$}{2}-Jet Realizability}\label{sec:jets}
+\section{Virtual-Work Orthogonality, \texorpdfstring{$2$}{2}-Jet Realizability, and Forcing Lift}\label{sec:jets}
 
 \begin{proof}[Proof of Theorem~\ref{thm:ns-main}(1)]
 Fix $t\in\mathbb{R}$. If $r(\cdot,t)=-\nabla p(\cdot,t)$ with $p(\cdot,t)\in C^\infty(\mathbb{R}^d)$,
@@ -257,13 +301,14 @@ Connectedness of $\mathbb{R}^d$ makes $p(\cdot,t)$ unique up to an additive func
 \end{proof}
 
 \begin{lemma}[Compactly supported divergence-free $2$-jet realization]\label{lem:2jet}
-Let $d\in\{2,3\}$. For every $(u_0,A,H)\in\mathbb{R}^d\times\slR_d(\mathbb{R})\times\Jtwo(d)$,
-there exists $w\in\Vc(\mathbb{R}^d)$ such that $w(0)=u_0$, $\nabla w(0)=A$, and
-$\nabla^2 w(0)=H$.
+Let $d\in\{2,3\}$. For every $(x_0,u_0,A,H)\in\mathbb{R}^d\times\mathcal{J}_{\mathrm{sol}}(d)$,
+there exists $w\in\Vc(\mathbb{R}^d)$ such that $w(x_0)=u_0$, $\nabla w(x_0)=A$, and
+$\nabla^2 w(x_0)=H$.
 \end{lemma}
 
 \begin{proof}
-Define the quadratic polynomial vector field $P:\mathbb{R}^d\to\mathbb{R}^d$ by
+By translating $w(x)=\tilde{w}(x-x_0)$, it suffices to take $x_0=0$. Define the quadratic
+polynomial vector field $P:\mathbb{R}^d\to\mathbb{R}^d$ by
 \[
   P_i(x):=u_{0,i}+\sum_{j=1}^d A_{ij}x_j+\frac12\sum_{j,k=1}^d H_{ijk}x_j x_k.
 \]
@@ -284,211 +329,332 @@ Then $w(x):=\nabla\times(\chi(x)B(x))$ lies in $\Vc(\mathbb{R}^3)$ and agrees wi
 $|x|<1$.
 
 If $d=2$, put $\psi(x_1,x_2):=\int_0^1(x_2 P_1(sx)-x_1 P_2(sx))\,ds$. Using
-$\partial_1 P_1+\partial_2 P_2=0$ gives $\partial_2\psi(x)=\int_0^1\frac{d}{ds}(s P_1(sx))\,ds=P_1(x)$
-and $-\partial_1\psi(x)=P_2(x)$. Then $w:=(\partial_2(\chi\psi),-\partial_1(\chi\psi))\in\Vc(\mathbb{R}^2)$
-agrees with $P$ on $|x|<1$.
+$\partial_1 P_1+\partial_2 P_2=0$ gives
+$\partial_2\psi(x)=\int_0^1\frac{d}{ds}(s P_1(sx))\,ds=P_1(x)$ and $-\partial_1\psi(x)=P_2(x)$.
+Then $w:=(\partial_2(\chi\psi),-\partial_1(\chi\psi))\in\Vc(\mathbb{R}^2)$ agrees with $P$ on
+$|x|<1$.
 \end{proof}
 
-\section{Galilean Isolation of Convection and Universal \texorpdfstring{$C^2$}{C\^2} Scaling Collapse}\label{sec:scaling}
+We now verify rigorously that when continuous external body forces $f\in C^0(\mathbb{R}^d\times\mathbb{R};\mathbb{R}^d)$
+are admitted in~\eqref{eq:ns-gen}, covariance of the forced solution class is equivalent to the
+pointwise jet identities in \textbf{(NS2)}, \textbf{(NS3)}, and the scaling part of \textbf{(NS4)}
+(without requiring $F$ to be smooth away from $(0,0)$).
+
+\begin{lemma}[Equivalence of $C^0$-forced solution covariance and pointwise jet covariance]\label{lem:forcing-lift}
+Let $F:\mathbb{R}^d\times\mathbb{R}\times\mathcal{J}_{\mathrm{sol}}(d)\to\mathbb{R}^d$ be
+continuous, and let $\mathcal{S}(F)$ denote the set of triples
+$(u,r,f)\in C^\infty(\mathbb{R}^d\times\mathbb{R};\mathbb{R}^d)\times C^\infty(\mathbb{R}^d\times\mathbb{R};\mathbb{R}^d)\times C^0(\mathbb{R}^d\times\mathbb{R};\mathbb{R}^d)$
+with $\nabla\cdot u(\cdot,t)=0$ and $r$ satisfying \textbf{(NS1)} that solve~\eqref{eq:ns-gen}
+pointwise on $\mathbb{R}^d\times\mathbb{R}$. Then:
+\begin{enumerate}
+\item $\mathcal{S}(F)$ is invariant under space-time translations and proper rotations
+$(u,r,f)\mapsto(Ru(R^T(\cdot-x_0),\cdot-t_0),Rr(R^T(\cdot-x_0),\cdot-t_0),Rf(R^T(\cdot-x_0),\cdot-t_0))$
+for all $(x_0,t_0)\in\mathbb{R}^d\times\mathbb{R}$ and $R\in SO(d)$ if and only if $F$ satisfies
+\textbf{(NS2)}.
+\item Assuming \textbf{(NS2)}, $\mathcal{S}(F)$ is invariant under Galilean boosts
+$(u,r,f)\mapsto(u^{(v)},r^{(v)},f^{(v)})$ with $u^{(v)}(x,t):=u(x-vt,t)+v$,
+$r^{(v)}(x,t):=r(x-vt,t)$, and $f^{(v)}(x,t):=f(x-vt,t)$ ($\forall v\in\mathbb{R}^d$) if and only
+if $F$ satisfies \textbf{(NS3)}.
+\item Assuming \textbf{(NS2)}, $\mathcal{S}(F)$ is invariant under $(\alpha,\beta)$-dilations
+$u_\lambda(x,t):=\lambda^\alpha u(\lambda x,\lambda^\beta t)$,
+$r_\lambda(x,t):=\lambda^{\alpha+\beta}r(\lambda x,\lambda^\beta t)$, and
+$f_\lambda(x,t):=\lambda^{\alpha+\beta}f(\lambda x,\lambda^\beta t)$ ($\forall\lambda>0$) if and
+only if $F(\lambda^\alpha u_0,\lambda^{\alpha+1}A,\lambda^{\alpha+2}H)=\lambda^{\alpha+\beta}F(u_0,A,H)$
+for all $\lambda>0$ and $(u_0,A,H)\in\mathcal{J}_{\mathrm{sol}}(d)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The ``if'' implications are immediate by substituting each transformed triple into~\eqref{eq:ns-gen}
+and noting that translations, $SO(d)$ rotations, Galilean shifts $x\mapsto x-vt$, and dilations
+preserve $\nabla\cdot u=0$ and \textbf{(NS1)}. Conversely, given any
+$(x_0,t_0)\in\mathbb{R}^d\times\mathbb{R}$ and $(u_0,A,H)\in\mathcal{J}_{\mathrm{sol}}(d)$,
+Lemma~\ref{lem:2jet} provides a time-independent solenoidal velocity $u(x,t):=w(x)\in\Vc(\mathbb{R}^d)$
+with $(w(x_0),\nabla w(x_0),\nabla^2 w(x_0))=(u_0,A,H)$. Because $F$ is continuous and $w\in C^\infty$,
+the residual $f_w(x,t):=-F(x,t,w(x),\nabla w(x),\nabla^2 w(x))$ lies in
+$C^0(\mathbb{R}^d\times\mathbb{R};\mathbb{R}^d)$, so $(w,0,f_w)\in\mathcal{S}(F)$! Evaluating the
+translated equation at $(0,0)$ gives $F(0,0,u_0,A,H)=F(x_0,t_0,u_0,A,H)$; taking $(x_0,t_0)=(0,0)$
+and evaluating the $SO(d)$-rotated, Galilean-boosted ($\partial_t u^{(v)}(0,0)=-Av$), and
+$(\alpha,\beta)$-dilated ($\partial_t u_\lambda(0,0)=0$) equations for $(w,0,f_w)$ at $(0,0)$
+yields \textbf{(NS2)}, \textbf{(NS3)}, and the scaling identity of \textbf{(NS4)}, respectively.
+\end{proof}
+
+\section{Galilean Isolation of Convection and Quiescent Scaling Collapse}\label{sec:scaling}
 
 \begin{proposition}[Isolation of $-\rho(u\cdot\nabla)u$ and linear collapse of dissipation]\label{prop:collapse}
-Assume \textbf{(NS1)}--\textbf{(NS4)}. Then $F(x,t,u,A,H)=-\rho Au+D(A,H)$ for a map
-$D:\slR_d(\mathbb{R})\times\Jtwo(d)\to\mathbb{R}^d$ satisfying $\alpha=\beta-1$ and one of three
-mutually exclusive alternatives:
+Assume \textbf{(NS2)}--\textbf{(NS4)}. Then $F(x,t,u_0,A,H)=-\rho Au_0+D(A,H)$ for a map
+$D:\slR_d(\mathbb{R})\times\Jtwo(d)\to\mathbb{R}^d$ satisfying $\alpha=\beta-1$ and exactly one
+of the following three mutually exclusive alternatives:
 \begin{enumerate}
-\item $D\equiv 0$ (allowed for every $\beta>0$);
-\item $\beta=1$, $\alpha=0$, and $D(A,H)=L_1(A)$ is linear in $A$;
-\item $\beta=2$, $\alpha=1$, and $D(A,H)=L_2(H)$ is linear in $H$.
+\item $D\equiv 0$ (admissible for every $\beta>0$);
+\item $\beta=1$, $\alpha=0$, and $D(A,H)=L_1(A)$ is linear in $A$ with $L_1\not\equiv 0$;
+\item $\beta=2$, $\alpha=1$, and $D(A,H)=L_2(H)$ is linear in $H$ with $L_2\not\equiv 0$.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-For any smooth divergence-free $u(x,t)$ and $r=0$, $(u,0,f)$ solves~\eqref{eq:ns-gen} with
-$f:=\rho\partial_t u-F(x,t,u,\nabla u,\nabla^2 u)$. By space-time translation invariance in
-\textbf{(NS2)}, $F(x,t,u,A,H)=F(u,A,H)$.
+By \textbf{(NS2)}, $F(x,t,u_0,A,H)=F(u_0,A,H)$. Setting $u_0=0$ in \textbf{(NS3)}, relabeling
+$v\mapsto u_0$, and defining $D(A,H):=F(0,A,H)$ gives $F(u_0,A,H)=-\rho Au_0+D(A,H)$ for all
+$(u_0,A,H)\in\mathcal{J}_{\mathrm{sol}}(d)$.
 
-Fix an arbitrary $2$-jet $(u_0,A,H)\in\mathbb{R}^d\times\slR_d(\mathbb{R})\times\Jtwo(d)$ and
-choose $w\in\Vc(\mathbb{R}^d)$ realizing $(u_0,A,H)$ at $x=0$ by Lemma~\ref{lem:2jet}. Apply
-\textbf{(NS3)} with boost $v\in\mathbb{R}^d$ to the stationary solution $u(x,t)\equiv w(x)$,
-$r=0$, $f(x)=-F(w,\nabla w,\nabla^2 w)$. Since $u^{(v)}(x,t)=w(x-vt)+v$ has
-$\partial_t u^{(v)}(0,0)=-(v\cdot\nabla)w(0)=-Av$, $\nabla u^{(v)}(0,0)=A$, and
-$\nabla^2 u^{(v)}(0,0)=H$, evaluating~\eqref{eq:ns-gen} for $(u^{(v)},0,f^{(v)})$ at $(0,0)$
-yields
-\[
-  -\rho Av=F(u_0+v,A,H)-F(u_0,A,H).
-\]
-Setting $u_0=0$, relabeling $v\mapsto u$, and putting $D(A,H):=F(0,A,H)$ gives
-$F(u,A,H)=-\rho Au+D(A,H)$.
-
-Next apply \textbf{(NS4)} at $(0,0)$ to the same stationary field $w$: for every $\lambda>0$,
+Substituting $F(u_0,A,H)=-\rho Au_0+D(A,H)$ into the scaling identity of \textbf{(NS4)} gives,
+for every $\lambda>0$ and $(u_0,A,H)\in\mathcal{J}_{\mathrm{sol}}(d)$,
 \begin{equation}\label{eq:scale-raw}
   \lambda^{\alpha+\beta}\bigl(-\rho Au_0+D(A,H)\bigr)
   =-\rho\lambda^{2\alpha+1}Au_0
    +D\bigl(\lambda^{\alpha+1}A,\lambda^{\alpha+2}H\bigr).
 \end{equation}
-Choosing $A=\operatorname{diag}(1,-1)\oplus 0\in\slR_d(\mathbb{R})$, $u_0=e_1$ ($Au_0=e_1$),
-and $H=0$, subtracting~\eqref{eq:scale-raw} at $u_0=0$ from~\eqref{eq:scale-raw} at $u_0=e_1$
-gives $-\rho(\lambda^{\alpha+\beta}-\lambda^{2\alpha+1})e_1=0$ for all $\lambda>0$, forcing
-$\alpha+\beta=2\alpha+1$, i.e., $\alpha=\beta-1$. (Even in the unforced setting $f\equiv 0$,
-taking the curl of~\eqref{eq:ns-gen} eliminates $-\nabla p$ locally, and varying $u_{0,1}$ on
-$u_0+(0,x_1^2,\dots)$ inside $|x|<1$ gives the same relation $\alpha=\beta-1$.) Substituting
-$\alpha=\beta-1$ into~\eqref{eq:scale-raw} yields
+Choose $A=\operatorname{diag}(1,-1)\oplus 0\in\slR_d(\mathbb{R})$, $u_0=e_1$ ($Au_0=e_1$), and
+$H=0$; subtracting~\eqref{eq:scale-raw} at $u_0=0$ from~\eqref{eq:scale-raw} at $u_0=e_1$ gives
+$-\rho(\lambda^{\alpha+\beta}-\lambda^{2\alpha+1})e_1=0$ for all $\lambda>0$, forcing
+$\alpha+\beta=2\alpha+1$, i.e., $\alpha=\beta-1$. Substituting $\alpha=\beta-1$ and $u_0=0$
+into~\eqref{eq:scale-raw} yields the weighted homogeneity identity
 \begin{equation}\label{eq:D-homog}
   D\bigl(\lambda^\beta A,\lambda^{\beta+1}H\bigr)
   =\lambda^{2\beta-1}D(A,H)
   \qquad\forall\lambda>0,\ \forall(A,H)\in\slR_d(\mathbb{R})\times\Jtwo(d).
 \end{equation}
 
-By \textbf{(NS4)}, $D$ admits the second-order Taylor expansion at $(0,0)$
-\[
-  D(X,Y)=c_0+L_1(X)+L_2(Y)+Q_{11}(X,X)+Q_{12}(X,Y)+Q_{22}(Y,Y)+R_2(X,Y),
-\]
-where $L_1,L_2$ are linear, $Q_{11},Q_{12},Q_{22}$ are bilinear, and
-$\|R_2(X,Y)\|=o(\|X\|^2+\|Y\|^2)$ as $(X,Y)\to(0,0)$. By \textbf{(NS2)} at $(0,0)$,
-$Rc_0=c_0$ for all $R\in SO(d)$ ($d\ge 2$), so $c_0=0$. Fix $(A,H)$ and put $X=\lambda^\beta A$,
-$Y=\lambda^{\beta+1}H$. Because $\beta>0$, $(X,Y)\to(0,0)$ as $\lambda\to 0^+$ with
-$\|X\|^2+\|Y\|^2=O(\lambda^{2\beta})$. Dividing~\eqref{eq:D-homog} by $\lambda^{2\beta-1}$ gives,
-as $\lambda\to 0^+$,
+Fix any $(A,H)\in\slR_d(\mathbb{R})\times\Jtwo(d)$ and set
+$E(X,Y):=D(X,Y)-L_1(X)-L_2(Y)$. Because $\beta>0$, the weighted ray
+$(X_\lambda,Y_\lambda):=(\lambda^\beta A,\lambda^{\beta+1}H)$ satisfies
+$\|X_\lambda\|^2+\|Y_\lambda\|^2=\lambda^{2\beta}(\|A\|^2+\lambda^2\|H\|^2)<\delta_0^2$ for all
+sufficiently small $\lambda>0$, where~\eqref{eq:quad-rem} gives
+$\|E(X_\lambda,Y_\lambda)\|\le C_0\lambda^{2\beta}(\|A\|^2+\lambda^2\|H\|^2)$. Dividing~\eqref{eq:D-homog}
+by $\lambda^{2\beta-1}$ yields, for small $\lambda>0$,
 \begin{equation}\label{eq:taylor-gap}
-\begin{aligned}
   D(A,H)
-  &=\lambda^{1-\beta}L_1(A)+\lambda^{2-\beta}L_2(H)
-    +\lambda Q_{11}(A,A)+\lambda^2 Q_{12}(A,H)\\
-  &\quad+\lambda^3 Q_{22}(H,H)
-    +\lambda\,\frac{R_2(\lambda^\beta A,\lambda^{\beta+1}H)}{\lambda^{2\beta}}.
-\end{aligned}
+  =\lambda^{1-\beta}L_1(A)+\lambda^{2-\beta}L_2(H)
+   +\lambda^{1-2\beta}E(\lambda^\beta A,\lambda^{\beta+1}H),
 \end{equation}
-Because $2\beta-1<2\beta$ for every $\beta\in\mathbb{R}$, the last four terms carry positive
-powers of $\lambda$ and vanish as $\lambda\to 0^+$ for every $\beta>0$, leaving
+where $\|\lambda^{1-2\beta}E(\lambda^\beta A,\lambda^{\beta+1}H)\|\le C_0\lambda(\|A\|^2+\lambda^2\|H\|^2)\to 0$
+as $\lambda\to 0^+$ for \emph{every} $\beta>0$ because $2\beta-1<2\beta$. Hence
 \begin{equation}\label{eq:limit-branch}
   D(A,H)=\lim_{\lambda\to 0^+}\bigl(\lambda^{1-\beta}L_1(A)+\lambda^{2-\beta}L_2(H)\bigr).
 \end{equation}
-If $\beta\in(0,1)$, both exponents are positive and $D\equiv 0$; if $\beta=1$, $D(A,H)=L_1(A)$;
-if $\beta\in(1,2)$, multiplying~\eqref{eq:limit-branch} by $\lambda^{\beta-1}\to 0^+$ gives
-$L_1\equiv 0$ and then $D\equiv 0$; if $\beta=2$, multiplying by $\lambda\to 0^+$ gives
-$L_1\equiv 0$, leaving $D(A,H)=L_2(H)$; if $\beta>2$, multiplying by $\lambda^{\beta-1}\to 0^+$
-and $\lambda^{\beta-2}\to 0^+$ gives $L_1=L_2\equiv 0$, whence $D\equiv 0$.
+If $\beta\in(0,1)$, both exponents in~\eqref{eq:limit-branch} are positive, so $D\equiv 0$. If
+$\beta=1$, $1-\beta=0$ and $2-\beta=1>0$, so $D(A,H)=L_1(A)$ (falling into (1) if $L_1\equiv 0$
+and (2) if $L_1\not\equiv 0$). If $\beta\in(1,2)$, multiplying~\eqref{eq:limit-branch} by
+$\lambda^{\beta-1}\to 0^+$ forces $L_1\equiv 0$, after which $\lambda^{2-\beta}\to 0$ forces
+$D\equiv 0$. If $\beta=2$, multiplying by $\lambda\to 0^+$ forces $L_1\equiv 0$, leaving
+$D(A,H)=L_2(H)$ (falling into (1) if $L_2\equiv 0$ and (3) if $L_2\not\equiv 0$). Finally, if
+$\beta>2$, multiplying by $\lambda^{\beta-1}\to 0^+$ gives $L_1\equiv 0$ and then multiplying by
+$\lambda^{\beta-2}\to 0^+$ gives $L_2\equiv 0$, so $D\equiv 0$.
 \end{proof}
 
-\section{Parity Restoration in 3D versus Odd Viscosity in 2D}\label{sec:parity}
+\section{Parity Restoration in 3D versus Odd-Viscosity Pressure Absorption in 2D}\label{sec:parity}
 
 \begin{proof}[Proof of Parts (2) and (3) of Theorem~\ref{thm:ns-main}]
-For every $u\in\Vc(\mathbb{R}^d)$, $\int_{\mathbb{R}^d}u\cdot((u\cdot\nabla)u)\,dx=\int_{\mathbb{R}^d}\nabla\cdot(\frac12|u|^2 u)\,dx=0$,
-so \textbf{(NS5)} reduces to $\int_{\mathbb{R}^d}u\cdot D(\nabla u,\nabla^2 u)\,dx\le 0$.
+The ``if'' directions in both (2) and (3) are direct: on every $u\in\Vc(\mathbb{R}^d)$,
+$\int_{\mathbb{R}^d}u\cdot((u\cdot\nabla)u)\,dx=\int_{\mathbb{R}^d}\nabla\cdot(\frac12|u|^2 u)\,dx=0$
+and $\int_{\mathbb{R}^d}u\cdot\nabla^2 u\,dx=-\|\nabla u\|_{L^2}^2\le 0$ (while in $d=2$,
+$J\nabla^2 u=-\nabla\omega$ integrates against $u\in\Vc(\mathbb{R}^2)$ to
+$\int_{\mathbb{R}^2}\omega(\nabla\cdot u)\,dx=0$). Conversely, assume \textbf{(NS2)}--\textbf{(NS5)},
+so Proposition~\ref{prop:collapse} applies and \textbf{(NS5)} reduces to
+$\int_{\mathbb{R}^d}u\cdot D(\nabla u,\nabla^2 u)\,dx\le 0$ for all $u\in\Vc(\mathbb{R}^d)$. If
+$D\equiv 0$, we obtain~\eqref{eq:3d-ns} with $\mu=0$ (and~\eqref{eq:2d-avron} with
+$\mu=\etaodd=0$). We now analyze the nontrivial linear branches (2) and (3) of
+Proposition~\ref{prop:collapse}.
 
 \subsection*{Case $d=3$}
-Let $D_1=\operatorname{diag}(1,-1,-1)$, $R_{23}(\theta)$, cyclic shift $P$, and $R_{12}(\pi/4)$
-be the rotations in $SO(3)$ from Section~\ref{sec:jets}.
+Define four explicit proper rotations in $SO(3)$: the $\pi$-rotation
+$D_1:=\operatorname{diag}(1,-1,-1)$, the $(x_2,x_3)$-plane rotation
+$R_{23}(\theta):=\bigl(\begin{smallmatrix}1&0&0\\0&\cos\theta&-\sin\theta\\0&\sin\theta&\cos\theta\end{smallmatrix}\bigr)$,
+the cyclic basis permutation $P(v_1,v_2,v_3):=(v_3,v_1,v_2)$ ($\det P=+1$), and the
+$(x_1,x_2)$-plane $\frac{\pi}{4}$-rotation
+$R_{12}(\frac{\pi}{4}):=\frac{1}{\sqrt{2}}\bigl(\begin{smallmatrix}1&-1&0\\1&1&0\\0&0&\sqrt{2}\end{smallmatrix}\bigr)$.
 
 \emph{Branch $\beta=1$ ($L_1:\slR_3(\mathbb{R})\to\mathbb{R}^3$).} Equivariance under $D_1$ gives
-$(L_1(D_1 A D_1))_1=(L_1(A))_1$, killing $A_{12},A_{13},A_{21},A_{31}$. Invariance under
-$R_{23}(\theta)$ restricts dependence on $(A_{\alpha\beta})_{\alpha,\beta\in\{2,3\}}$ to
-$A_{22}+A_{33}=-A_{11}$ and $A_{32}-A_{23}$, so $(L_1(A))_1=b_1 A_{11}+\gamma(A_{32}-A_{23})$,
-and cyclic shifts $P,P^2\in SO(3)$ give $(L_1(A))_i=b_1 A_{ii}+\gamma(\nabla\times u)_i$.
-Testing $R_{12}(\pi/4)$ on $A_*:=\operatorname{diag}(1,-1,0)\in\slR_3(\mathbb{R})$ gives
-$R_{12}(\pi/4)A_* R_{12}(\pi/4)^T=E_{12}+E_{21}$, whose diagonal and skew parts vanish, so
-$0=L_1(E_{12}+E_{21})=R_{12}(\pi/4)L_1(A_*)=(\sqrt{2}\,b_1,0,0)^T\implies b_1=0$. Hence
-$L_1(\nabla u)=\gamma\nabla\times u$.
+$(L_1(D_1 A D_1))_1=(L_1(A))_1$, killing $A_{12},A_{13},A_{21},A_{31}$. Invariance of
+$(L_1(A))_1$ under $R_{23}(\theta)$ restricts dependence on $(A_{\alpha\beta})_{\alpha,\beta\in\{2,3\}}$
+to the $SO(2)$-invariants $A_{22}+A_{33}=-A_{11}$ and $A_{32}-A_{23}$~\cite{Weyl1946}, so
+$(L_1(A))_1=b_1 A_{11}+\gamma(A_{32}-A_{23})$, and cyclic shifts $P,P^2\in SO(3)$ give
+$(L_1(A))_i=b_1 A_{ii}+\gamma(\nabla\times u)_i$. Testing $R_{12}(\frac{\pi}{4})$ on
+$A_*:=\operatorname{diag}(1,-1,0)\in\slR_3(\mathbb{R})$ gives
+$R_{12}(\frac{\pi}{4})A_* R_{12}(\frac{\pi}{4})^T=E_{12}+E_{21}$, whose diagonal and skew parts
+vanish, so $0=L_1(E_{12}+E_{21})=R_{12}(\frac{\pi}{4})L_1(A_*)=(\sqrt{2}\,b_1,0,0)^T\implies b_1=0$.
+Hence $L_1(\nabla u)=\gamma\nabla\times u$.
 
-To rule out $\gamma\nabla\times u$ without assuming parity, take the smooth radial bump
+To rule out $\gamma\nabla\times u$ without assuming reflection parity, take the radial bump
 $\chi(x)=e^{-1/(1-|x|^2)}$ for $|x|<1$ and $\chi(x)=0$ for $|x|\ge 1$, and set
 $a:=\nabla\times(\chi e_3)\in\Vc(\mathbb{R}^3)$ and $b:=\nabla\times a\in\Vc(\mathbb{R}^3)$.
-Writing $\chi(x)=g(|x|^2)$ with $g'(0)=-e^{-1}$, $b_3(0)=-(\partial_1^2\chi+\partial_2^2\chi)(0)=4e^{-1}>0$,
-so $\|b\|_{L^2(\mathbb{R}^3)}^2>0$. Under $x\mapsto -x$, $a$ is odd, $b$ is even, and
-$\nabla\times b$ is odd, so $a\cdot b$ and $b\cdot(\nabla\times b)$ integrate to $0$. Evaluating
-\textbf{(NS5)} on $u_\pm:=a\pm b\in\Vc(\mathbb{R}^3)$ and integrating by parts gives
+Writing $\chi(x)=g(|x|^2)$ with $g'(0)=-e^{-1}$, we have
+$b_3(0)=-(\partial_1^2\chi+\partial_2^2\chi)(0)=4e^{-1}>0$, so $\|b\|_{L^2(\mathbb{R}^3)}^2>0$.
+Under $x\mapsto -x$, $a$ is odd, $b$ is even, and $\nabla\times b$ is odd, so $a\cdot b$ and
+$b\cdot(\nabla\times b)$ are odd and integrate to $0$ over $\mathbb{R}^3$. Evaluating \textbf{(NS5)}
+on $u_\pm:=a\pm b\in\Vc(\mathbb{R}^3)$ and integrating $\int a\cdot(\nabla\times b)\,dx=\int(\nabla\times a)\cdot b\,dx=\|b\|_{L^2}^2$
+by parts gives
 \[
   0\ge\gamma\int_{\mathbb{R}^3}u_\pm\cdot(\nabla\times u_\pm)\,dx
    =\gamma\int_{\mathbb{R}^3}(a\pm b)\cdot(b\pm\nabla\times b)\,dx
    =\pm 2\gamma\|b\|_{L^2(\mathbb{R}^3)}^2,
 \]
-forcing $\gamma=0$.
+forcing $\gamma=0$ and eliminating Branch~(2).
 
 \emph{Branch $\beta=2$ ($L_2:\Jtwo(3)\to\mathbb{R}^3$).} Equivariance under $D_1\in SO(3)$ on
 $(L_2(H))_1$ kills every $H_{abc}$ having $1$ or $3$ indices in $\{2,3\}$, leaving $H_{111}$ and
-the blocks $M^{(1)}_{\alpha\beta}:=H_{1\alpha\beta}$ (symmetric since $H_{abc}=H_{acb}$) and
-$M^{(2)}_{\alpha\beta}:=H_{\alpha 1\beta}=H_{\alpha\beta 1}$ ($\alpha,\beta\in\{2,3\}$).
-Invariance under $R_{23}(\theta)$ leaves $\operatorname{tr}M^{(1)}=H_{122}+H_{133}$,
+the $2\times 2$ blocks $M^{(1)}_{\alpha\beta}:=H_{1\alpha\beta}$ (symmetric since $H_{abc}=H_{acb}$)
+and $M^{(2)}_{\alpha\beta}:=H_{\alpha 1\beta}=H_{\alpha\beta 1}$ ($\alpha,\beta\in\{2,3\}$).
+Invariance under $R_{23}(\theta)\in SO(3)$ leaves $\operatorname{tr}M^{(1)}=H_{122}+H_{133}$,
 $\operatorname{tr}M^{(2)}=H_{212}+H_{313}=-H_{111}$, and $\operatorname{skew}M^{(2)}=H_{213}-H_{312}$,
 giving
 \[
   (L_2(H))_1=c_1(H_{122}+H_{133})+c_2(H_{212}+H_{313})+c_3(H_{213}-H_{312}),
 \]
 with $(L_2(H))_2,(L_2(H))_3$ obtained by cyclic shifts $P,P^2\in SO(3)$. Testing
-$L_2(R_{12}(\pi/4)\cdot H)=R_{12}(\pi/4)L_2(H)$ on two divergence-free $2$-jets:
+$L_2(R_{12}(\frac{\pi}{4})\cdot H)=R_{12}(\frac{\pi}{4})L_2(H)$ on two solenoidal $2$-jets:
 \begin{enumerate}
 \item $H^{(A)}$ of $P^{(A)}(x)=(x_1 x_2,-\frac12 x_2^2,0)$ ($H^{(A)}_{112}=H^{(A)}_{121}=1$,
-$H^{(A)}_{222}=-1$, others $0$): $(R_{12}(\pi/4)L_2(H^{(A)}))_1=-c_2/\sqrt{2}$ and
-$(L_2(R_{12}(\pi/4)\cdot H^{(A)}))_1=(3c_1+c_2)/(2\sqrt{2})$, forcing $c_2=-c_1$.
+$H^{(A)}_{222}=-1$, others $0$): $(R_{12}(\frac{\pi}{4})L_2(H^{(A)}))_1=-c_2/\sqrt{2}$ and
+$(L_2(R_{12}(\frac{\pi}{4})\cdot H^{(A)}))_1=(3c_1+c_2)/(2\sqrt{2})$, forcing $c_2=-c_1$.
 \item $H^{(B)}$ of $P^{(B)}(x)=(0,x_1 x_3,0)$ ($H^{(B)}_{213}=H^{(B)}_{231}=1$, others $0$):
-$(R_{12}(\pi/4)L_2(H^{(B)}))_1=c_3/\sqrt{2}$ and $(L_2(R_{12}(\pi/4)\cdot H^{(B)}))_1=c_3/2$,
-forcing $c_3=0$.
+$(R_{12}(\frac{\pi}{4})L_2(H^{(B)}))_1=c_3/\sqrt{2}$ and
+$(L_2(R_{12}(\frac{\pi}{4})\cdot H^{(B)}))_1=c_3/2$, forcing $c_3=0$.
 \end{enumerate}
-Since $-(H_{212}+H_{313})=H_{111}$, $(L_2(H))_1=c_1(H_{111}+H_{122}+H_{133})=c_1(\nabla^2 u)_1$,
-so $L_2(\nabla^2 u)=\mu\nabla^2 u$ ($\mu:=c_1$). By \textbf{(NS5)} on nonzero
-$u\in\Vc(\mathbb{R}^3)$, $0\ge\mu\int u\cdot\nabla^2 u\,dx=-\mu\|\nabla u\|_{L^2}^2$, forcing
-$\mu\ge 0$ (and $\mu>0$, hence $(\alpha,\beta)=(1,2)$, when dissipation is strict).
+Since $-(H_{212}+H_{313})=H_{111}$, we obtain
+$(L_2(H))_1=c_1(H_{111}+H_{122}+H_{133})=c_1(\operatorname{tr}_{23}H)_1$, so
+$L_2(\nabla^2 u)=\mu\nabla^2 u$ ($\mu:=c_1$). By \textbf{(NS5)} on nonzero $u\in\Vc(\mathbb{R}^3)$,
+$0\ge-\mu\|\nabla u\|_{L^2}^2$, forcing $\mu\ge 0$ (and $\mu>0$, hence $(\alpha,\beta)=(1,2)$, when
+strict dissipation holds). Because $-I_3\cdot(u_0,A,H)=(-u_0,A,-H)$ sends $-\rho Au_0+\mu\operatorname{tr}_{23}H$
+to $-(-\rho Au_0+\mu\operatorname{tr}_{23}H)$ and $O(3)=SO(3)\times\{\pm I_3\}$, full $O(3)$
+equivariance holds automatically. Uniqueness of $\mu$ for a given $F$ follows by evaluating $F$ on
+$H=\nabla^2 P$ for any solenoidal quadratic field with $\nabla^2 P\ne 0$.
 
 \subsection*{Case $d=2$}
 In $d=2$, $-I_2=R(\pi)\in SO(2)$ satisfies $(-I_2)A(-I_2)=+A$ and $(-I_2)v=-v$, forcing
-$L_1\equiv 0$ at $\beta=1$. At $\beta=2$, $\Jtwo(2)$ has basis $(H_{112},H_{122},H_{211},H_{212})$
-(with $H_{111}=-H_{212}$, $H_{222}=-H_{112}$). Solving $L_2(\delta_J H)=J L_2(H)$ for the
-generator $J=\begin{pmatrix}0&-1\\ 1&0\end{pmatrix}$ of $\mathfrak{so}(2)$ yields the
-$2$-dimensional space spanned by $\nabla^2 u=(H_{122}-H_{212},H_{211}-H_{112})^T$ and
-$J\nabla^2 u=(H_{112}-H_{211},H_{122}-H_{212})^T$. On $\partial_1 u_1+\partial_2 u_2=0$,
-$\omega:=\partial_1 u_2-\partial_2 u_1$ satisfies $-\nabla\omega=J\nabla^2 u$, so
-$\int_{\mathbb{R}^2}u\cdot(J\nabla^2 u)\,dx=\int_{\mathbb{R}^2}\omega(\nabla\cdot u)\,dx=0$,
-leaving $\mu\ge 0$ and $\etaodd\in\mathbb{R}$ under $SO(2)$, while reflection
-$S_1=\operatorname{diag}(1,-1)\in O(2)$ anticommutes with $J$ and forces $\etaodd=0$.
+$L_1\equiv 0$ at $\beta=1$. At $\beta=2$, $\Jtwo(2)$ has the $4$-element basis
+$h:=(H_{112},H_{122},H_{211},H_{212})^T$ (with $H_{111}=-H_{212}$ and $H_{222}=-H_{112}$). Under
+the generator $J=\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)$ of $\mathfrak{so}(2)$,
+computing $(\delta_J H)_{ijk}=\sum_{p=1}^2(J_{ip}H_{pjk}+J_{jp}H_{ipk}+J_{kp}H_{ijp})$ on the
+four basis vectors gives $\delta_J h=M_J h$ with the explicit $4\times 4$ matrix
+\[
+  M_J=\begin{pmatrix}
+    0 & -1 & 0 & -2 \\
+    3 & 0 & 0 & 0 \\
+    0 & 0 & 0 & -3 \\
+    2 & 0 & 1 & 0
+  \end{pmatrix},
+  \qquad
+  (M_J^T)^2+I_4=\begin{pmatrix}
+    -6 & 0 & -6 & 0 \\
+    0 & -2 & 0 & -2 \\
+    -2 & 0 & -2 & 0 \\
+    0 & -6 & 0 & -6
+  \end{pmatrix}.
+\]
+Writing $L_2(h)=Kh$ with rows $k_1^T,k_2^T\in\mathbb{R}^{1\times 4}$, connected $SO(2)$-equivariance
+$KM_J=JK=\bigl(\begin{smallmatrix}-k_2^T\\k_1^T\end{smallmatrix}\bigr)$ is equivalent to
+$k_2=-M_J^T k_1$ and $((M_J^T)^2+I_4)k_1=0$, i.e., $k_{1,1}+k_{1,3}=0$ and $k_{1,2}+k_{1,4}=0$.
+The two independent basis solutions $k_1^{(1)}=(0,1,0,-1)^T$ ($k_2^{(1)}=(-1,0,1,0)^T$) and
+$k_1^{(2)}=(1,0,-1,0)^T$ ($k_2^{(2)}=(0,1,0,-1)^T$) yield precisely
+$\nabla^2 u=(H_{122}-H_{212},H_{211}-H_{112})^T$ and
+$J\nabla^2 u=(H_{112}-H_{211},H_{122}-H_{212})^T$, establishing~\eqref{eq:2d-avron}, with
+$(\mu,\etaodd)$ uniquely determined by $F(0,0,H)$ on $(0,1,0,0)^T$ and $(1,0,0,0)^T$.
+
+On $\partial_1 u_1+\partial_2 u_2=0$, vorticity $\omega=\partial_1 u_2-\partial_2 u_1$ obeys
+$-\partial_1\omega=-\partial_1^2 u_2+\partial_1\partial_2 u_1=-\partial_1^2 u_2-\partial_2^2 u_2=(J\nabla^2 u)_1$
+and $-\partial_2\omega=\partial_1^2 u_1+\partial_2^2 u_1=(J\nabla^2 u)_2$, so $J\nabla^2 u=-\nabla\omega$.
+Thus $\int_{\mathbb{R}^2}u\cdot(J\nabla^2 u)\,dx=0$ on $\Vc(\mathbb{R}^2)$, leaving $\mu\ge 0$ and
+$\etaodd\in\mathbb{R}$ unconstrained by \textbf{(NS5)}. Under reflection
+$S_1=\operatorname{diag}(1,-1)\in O(2)$, $S_1 J=-J S_1$, so $S_1 F(u_0,A,H)-F(S_1 u_0,S_1\cdot A,S_1\cdot H)=2\etaodd S_1 J\nabla^2 u$,
+which vanishes on $\Jtwo(2)$ if and only if $\etaodd=0$; yet in~\eqref{eq:ns-gen},
+$-\nabla p+\etaodd J\nabla^2 u=-\nabla(p+\etaodd\omega)$ merges $\etaodd$ into the scalar pressure.
 \end{proof}
 
-\section{Sharpness Counterexamples and Quiescent Differentiability}\label{sec:sharpness}
+\section{Three-Dimensional Sharpness and Uniform Remainder Analysis}\label{sec:sharpness}
 
 \begin{proof}[Proof of Theorem~\ref{thm:ns-sharp}]
-(1) In Forchheimer drag, $-|u_\lambda|^2 u_\lambda=-\lambda^{3\alpha}|u|^2 u=-\lambda^3|u|^2 u$
-matches $\lambda^{\alpha+\beta}=\lambda^3$ at $(\alpha,\beta)=(1,2)$, and
-$-\kappa\int|u|^4\,dx\le 0$, whereas $|u+v|^2(u+v)-|u|^2 u\ne 0$ breaks \textbf{(NS3)}.
+(1) For $r_{\mathrm{rot}}(x)=(-x_2,x_1,0)$, take $\psi(x)=(1-|x|^2)_+^4$ (or the smooth radial bump
+$\chi$ from Section~\ref{sec:parity}) and set
+$w(x):=(-\partial_2\psi,\partial_1\psi,0)=8(1-|x|^2)_+^3(x_2,-x_1,0)$ (with sign flipped so
+$-w\in\Vc(\mathbb{R}^3)$ satisfies $\int r_{\mathrm{rot}}\cdot(-w)\,dx=8\int_{|x|<1}(x_1^2+x_2^2)(1-|x|^2)^3\,dx>0$);
+taking $\chi$ smooth gives $w_\chi:=(\partial_2\chi,-\partial_1\chi,0)\in\Vc(\mathbb{R}^3)$ with
+$\int_{\mathbb{R}^3}r_{\mathrm{rot}}\cdot w_\chi\,dx=-2\int_{|x|<1}(x_1^2+x_2^2)g'(|x|^2)\,dx>0$
+since $g'(s)<0$ on $[0,1)$, violating \textbf{(NS1)}.
 
-(2) In anisotropic diffusion, $\sum_j\mu_j\partial_j^2 u$ is boost-invariant, scales with
-$(\alpha,\beta)=(1,2)$, and dissipates $-\sum_j\mu_j\|\partial_j u\|_{L^2}^2\le 0$, while
-breaking $SO(3)$ when $\mu_1,\mu_2,\mu_3$ are distinct.
+(2) For $F(t,u,A,H)=-\rho Au+\mu t^2\operatorname{tr}_{23}H$, under
+$u_\lambda(x,t)=\lambda^\alpha u(\lambda x,\lambda^\beta t)$ the viscous term scales as
+$\mu t^2\lambda^{\alpha+2}(\nabla^2 u)(\lambda x,\lambda^\beta t)$, which matches
+$\lambda^{\alpha+\beta}\mu(\lambda^\beta t)^2(\nabla^2 u)(\lambda x,\lambda^\beta t)=\mu\lambda^{\alpha+3\beta}t^2(\nabla^2 u)$
+together with convection $\alpha+\beta=2\alpha+1$ uniquely at $\beta=\frac23>0$ and
+$\alpha=-\frac13$. Passivity $-\mu t^2\|\nabla u\|_{L^2}^2\le 0$, spatial homogeneity, $O(3)$, and
+\textbf{(NS3)} all hold, while $F(t,\cdot)$ depends explicitly on $t$.
 
-(3) and (4) For the Ladyzhenskaya $p$-Laplacian
-$D_p(\nabla u,\nabla^2 u):=\mu_p\nabla\cdot(|S|^{p-2}S)$ ($\mu_p>0$, $p>2$), boost and $O(3)$
-covariance hold, and integration by parts on $u\in\Vc(\mathbb{R}^3)$ using $S_{ij}=S_{ji}$ gives
+(3) and (4) Anisotropic diffusion $\sum_{j=1}^3\mu_j\partial_j^2 u$ is space-time homogeneous,
+boost-invariant, scales with $(\alpha,\beta)=(1,2)$, and dissipates $-\sum_j\mu_j\|\partial_j u\|_{L^2}^2\le 0$,
+while breaking $SO(3)$ for distinct $\mu_j$. Cubic Forchheimer drag $-\kappa|u|^2 u$ satisfies
+$-|u_\lambda|^2 u_\lambda=-\lambda^3|u|^2 u$ at $(\alpha,\beta)=(1,2)$ and $-\kappa\int|u|^4\,dx\le 0$,
+while failing \textbf{(NS3)}.
+
+(5) and (6) For the Ladyzhenskaya $p$-Laplacian $D_p(\nabla u,\nabla^2 u):=\mu_p\nabla\cdot(|S|^{p-2}S)$
+($\mu_p>0$, $p>2$), space-time homogeneity, $O(3)$ parity, and \textbf{(NS3)} hold, and integrating
+by parts on $u\in\Vc(\mathbb{R}^3)$ via $S_{ij}=S_{ji}$ gives
 $\int_{\mathbb{R}^3}u\cdot\nabla\cdot(|S|^{p-2}S)\,dx=-\int_{\mathbb{R}^3}|S|^p\,dx\le 0$.
-Balancing convection ($\alpha+\beta=2\alpha+1$) and $D_p$ ($(p-2)(\alpha+1)+\alpha+2=2\alpha+1$)
+Balancing convection ($\alpha+\beta=2\alpha+1$) and $D_p$ ($(p-2)(\alpha+1)+\alpha+2=\alpha+\beta$)
 gives
 \[
   \beta=\frac{2}{3-p},\qquad \alpha=\frac{p-1}{3-p}\qquad(p\ne 3).
 \]
-At $p=4$, $|S|^2 S$ is a homogeneous cubic polynomial in $\nabla u$, so $D_4(A,H)$ is $C^\infty$
-polynomial everywhere with $(\alpha,\beta)=(-3,-2)$ ($\beta<0$). For $p=2+\theta$ with
-$\theta\in(0,1)$, expanding
-$\partial_j(|S|^\theta S_{ij})=|S|^\theta\partial_j S_{ij}+\theta|S|^{\theta-2}(\sum_{k,l}S_{kl}\partial_j S_{kl})S_{ij}$
-($S\ne 0$, and $0$ at $S=0$) and applying Young's inequality gives
-\[
-  |D_{2+\theta}(A,H)|\le C(1+\theta)\|A\|^\theta\|H\|
-  \le C(1+\theta)\bigl(\|A\|^2+\|H\|^2\bigr)^{\frac{1+\theta}{2}}.
-\]
-Since $(1+\theta)/2>1/2$, $D_{2+\theta}$ is Fr\'echet differentiable at $(0,0)$ with zero first
-differential and remainder $O((\|A\|^2+\|H\|^2)^{(1+\theta)/2})$ of order $1+\theta\in(1,2)$,
-while $\alpha=(1+\theta)/(1-\theta)>1$ and $\beta=2/(1-\theta)>2$ are strictly positive.
+At $p=4$, $|S|^2 S$ is a homogeneous cubic polynomial in $A$, so $\nabla\cdot(|S|^2 S)$ is linear in
+$H$ and quadratic in $A$ (hence smooth polynomial with $O(\|A\|^2\|H\|)=O((\|A\|^2+\|H\|^2)^{3/2})$
+at $(0,0)$, satisfying~\eqref{eq:quad-rem} with $L_1=L_2=0$) and $(\alpha,\beta)=(-3,-2)$ ($\beta<0$).
 
-(5) and (6) For $\gamma\nabla\times u$, $\nabla\times u_\lambda=\lambda^{\alpha+1}\nabla\times u$
-matches $\lambda^{2\alpha+1}$ at $(\alpha,\beta)=(0,1)$, and passivity fails on $u_\pm$ from
-Section~\ref{sec:parity}; Part~(6) was proved in Section~\ref{sec:parity}.
+At $p=2+\theta$ ($\theta\in(0,1)$), notice the stress $\sigma_\theta(S)=\mu_\theta|S|^\theta S$ is
+$C^{1,\theta}$, whereas its divergence on $2$-jets is given for $S(A)\ne 0$ by
+\[
+  \bigl(D_{2+\theta}(A,H)\bigr)_i
+  =\mu_\theta|S(A)|^\theta\sum_{j=1}^3(\partial_j S_{ij})(H)
+   +\mu_\theta\theta|S(A)|^{\theta-2}\sum_{j,k,\ell=1}^3 S_{k\ell}(A)(\partial_j S_{k\ell})(H)S_{ij}(A),
+\]
+where $(\partial_j S_{k\ell})(H)=\frac12(H_{k\ell j}+H_{\ell kj})$, and $D_{2+\theta}(A,H):=0$
+when $S(A)=0$. By Young's inequality,
+$\|D_{2+\theta}(A,H)\|\le C(1+\theta)\|A\|^\theta\|H\|\le C(1+\theta)(\|A\|^2+\|H\|^2)^{(1+\theta)/2}$,
+confirming continuity on $\slR_3(\mathbb{R})\times\Jtwo(3)$ and Fr\'echet differentiability at
+$(0,0)$ with $L_1=L_2=0$ and remainder order $q=1+\theta\in(1,2)$, while
+$\alpha=\frac{1+\theta}{1-\theta}>1$ and $\beta=\frac{2}{1-\theta}>2$. To verify failure
+of~\eqref{eq:quad-rem} explicitly, evaluate on the solenoidal shear polynomial
+$P_{\mathrm{sh}}(x)=(x_2+\frac12 x_2^2,0,0)$, whose $2$-jet $(A_0,H_0)$ at $x=0$ has $A_{0,12}=1$,
+$H_{0,122}=1$ (all other entries $0$), and nonzero symmetric strain
+$S(A_0)=\frac12(E_{12}+E_{21})$ with $|S(A_0)|=2^{-1/2}>0$. For every $t>0$, the scaled field
+$tP_{\mathrm{sh}}$ has $|S(tP_{\mathrm{sh}}(x))|=2^{-1/2}t(1+x_2)$ on $x_2>-1$, so
+$(\mu_\theta|S|^\theta S_{12})(x)=\mu_\theta 2^{-(2+\theta)/2}t^{1+\theta}(1+x_2)^{1+\theta}$;
+differentiating in $x_2$ at $x=0$ gives
+\[
+  D_{2+\theta}(tA_0,tH_0)
+  =\mu_\theta(1+\theta)2^{-(2+\theta)/2}\,t^{1+\theta}e_1\ne 0\qquad\forall t>0.
+\]
+Since $t^{1+\theta}/t^2=t^{\theta-1}\to+\infty$ as $t\to 0^+$, no quadratic bound~\eqref{eq:quad-rem}
+can hold near $(0,0)$.
+
+(7) For $\gamma\nabla\times u$ ($\gamma\ne 0$), $(\alpha,\beta)=(0,1)$ satisfies \textbf{(NS2)}--\textbf{(NS4)},
+while \textbf{(NS5)} fails on $u_\pm$ in Section~\ref{sec:parity}.
 \end{proof}
 
-\begin{remark}[Ancillary exact verification]
-All proofs in Sections~\ref{sec:jets}--\ref{sec:sharpness} are self-contained pen-and-paper
-arguments. The standalone Python~3 script \code{anc/verify.py} (standard library only), archived at
-\href{https://doi.org/10.5281/zenodo.24908943}{\nolinkurl{doi:10.5281/zenodo.24908943}} and
-\url{https://github.com/tommac/stress-free-navier-stokes}, independently verifies the pressure
-homotopy integral, $2$-jet realizations in $d=2,3$, the $SO(3)$ and $SO(2)$ operator
-classifications, $J\nabla^2 u=-\nabla\omega$, the helicity witness, and the scaling exponents of
-Theorem~\ref{thm:ns-sharp}.
+\begin{remark}[Verification scope and reproducible container audit]
+All theorems above are proved analytically in the text. Table~\ref{tab:ns-verify} delineates the
+exact scope of the standalone Python~3 script \code{anc/verify.py} (standard library only,
+\code{RuntimeError}-guarded, replayed offline in \code{python:3.12.7-slim}), archived at
+\href{https://doi.org/10.5281/zenodo.25179345}{\nolinkurl{doi:10.5281/zenodo.25179345}} and
+\url{https://github.com/tommac/stress-free-navier-stokes}.
 \end{remark}
+
+\begin{table}[htbp]
+\centering
+\caption{Verification scope separating analytical paper proofs from exact symbolic checks over $\mathbb{Q}$ and $\mathbb{Q}(\sqrt{2})$ in \texttt{anc/verify.py}.}\label{tab:ns-verify}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}@{}}
+\toprule
+Result & Method in \code{anc/verify.py} & Exact scope and analytical boundary \\
+\midrule
+Theorem~\ref{thm:ns-main}(1) \& Lemma~\ref{lem:2jet} & Exact $\mathbb{Q}[x_1,x_2,x_3]$ polynomial algebra & Verifies homotopy recovery across all $34$ basis potentials ($1\le\deg\le 4$) and all $26$ 3D + $9$ 2D solenoidal $2$-jet basis realizations; general $C^\infty$ integral proofs are analytical. \\
+\addlinespace[3pt]
+Lemma~\ref{lem:forcing-lift} \& Proposition~\ref{prop:collapse} & Pure analytical proofs & Solution-to-jet equivalence on $\mathcal{S}(F)$ and $\lambda\to 0^+$ asymptotic collapse of~\eqref{eq:quad-rem} are proved on paper in Sections~\ref{sec:jets}--\ref{sec:scaling}. \\
+\addlinespace[3pt]
+Theorem~\ref{thm:ns-main}(2)--(3) & Full RREF over $\mathbb{Q}$ + $\mathbb{Q}(\sqrt{2})$ test jets & Solves unreduced $24$- and $45$-parameter $\mathfrak{so}(3)$ systems (nullity $1$), explicit $4\times 4$ matrix $M_J$ on $\Jtwo(2)$ (nullity $2$), $J\nabla^2 u=-\nabla\omega$, and exact ball helicity $\pm\frac{524288}{15015}\pi$ on $(1-|x|^2)_+^4$. \\
+\addlinespace[3pt]
+Theorem~\ref{thm:ns-sharp}(1)--(7) & Symbolic $\mathbb{Q}[p]$ algebra \& shear-jet check & Verifies $\alpha(p),\beta(p)$ identically in $\mathbb{Q}[p]$, $(\alpha,\beta)=(-\frac13,\frac23)$ for $\mu t^2\nabla^2 u$, $\nabla\times r_{\mathrm{rot}}=2e_3$, and nonzero strain $|S(0)|=2^{-1/2}$ on $P_{\mathrm{sh}}$. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{thebibliography}{99}
 
@@ -544,6 +710,10 @@ equilibrium and motion of elastic solids, \emph{Trans.\ Cambridge Philos.\ Soc.}
 T.~Tao, Finite time blowup for an averaged three-dimensional Navier--Stokes equation,
 \emph{J.\ Amer.\ Math.\ Soc.} \textbf{29} (2016), 601--674,
 \href{https://doi.org/10.1090/jams/838}{\nolinkurl{doi:10.1090/jams/838}}.
+
+\bibitem{Weyl1946}
+H.~Weyl, \emph{The Classical Groups: Their Invariants and Representations}, 2nd ed.,
+Princeton Univ.\ Press, Princeton, NJ, 1946.
 
 \end{thebibliography}
 
